@@ -7,6 +7,8 @@ import { collectMagicBricks } from '../collectors/magicbricks.js';
 import { collectNinetyNineAcres } from '../collectors/ninetynineacres.js';
 import { collectHousing } from '../collectors/housing.js';
 import { collectOlx } from '../collectors/olx.js';
+import { collectSquareYards } from '../collectors/squareyards.js';
+import { collectFlatMate } from '../collectors/flatmate.js';
 import { collectFacebook } from '../collectors/facebook.js';
 import { collectInstagram } from '../collectors/instagram.js';
 import { collectRssFeeds } from '../collectors/generic-rss.js';
@@ -19,6 +21,8 @@ export const COLLECTOR_REGISTRY = {
   ninetynineacres: collectNinetyNineAcres,
   housing: collectHousing,
   olx: collectOlx,
+  squareyards: collectSquareYards,
+  flatmate: collectFlatMate,
   facebook: collectFacebook,
   instagram: collectInstagram,
   rss: collectRssFeeds,

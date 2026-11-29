@@ -9,6 +9,8 @@ import { collectFacebook } from '../src/collectors/facebook.js';
 import { collectInstagram } from '../src/collectors/instagram.js';
 import { collectRssFeeds } from '../src/collectors/generic-rss.js';
 import { collectLocalImports } from '../src/collectors/local-import.js';
+import { collectSquareYards } from '../src/collectors/squareyards.js';
+import { collectFlatMate } from '../src/collectors/flatmate.js';
 
 function mockJsonResponse(payload, status = 200) {
   return {
@@ -195,5 +197,70 @@ describe('Multi-source collectors', () => {
     );
     assert.equal(importRes.status, 'ok');
     assert.equal(importRes.accepted, 3);
+  });
+
+  it('falls back to Arctic Shift when direct Reddit returns 403', async () => {
+    const fetchImpl = async (url) => {
+      if (url.includes('old.reddit.com')) {
+        return { ok: false, status: 403, statusText: 'Forbidden', headers: new Map() };
+      }
+      return mockJsonResponse({
+        data: [
+          {
+            id: 'as1',
+            title: 'Master bedroom in 2BHK Kasavanhalli, Rent 21k',
+            selftext: '1400 sqft apartment near Sarjapur Road',
+            author: 'blr_user',
+            created_utc: 1795920000,
+          },
+        ],
+      });
+    };
+
+    const res = await collectReddit(
+      { subreddits: ['bangalorerentals'] },
+      { fetchImpl, skipDelay: true }
+    );
+    assert.equal(res.status, 'ok');
+    assert.equal(res.accepted, 1);
+    assert.equal(res.items[0].locality, 'Sarjapur Road');
+    assert.equal(res.items[0].areaSqft, 1400);
+  });
+
+  it('collects SquareYards Apartment + RentAction pairs and FlatMate.in Next.js data', async () => {
+    const syHtml = `
+      <html><head>
+      <script type="application/ld+json">{"@type":"Apartment","name":"2 BHK Flat for Rent in Thanisandra Main Road, Bangalore","description":"Semi-furnished","floorSize":"1100","geo":{"latitude":13.08,"longitude":77.64},"address":{"streetAddress":"Thanisandra Main Road","addressLocality":"Bangalore"},"url":"https://www.squareyards.com/rental-2-bhk/1","image":"https://img.squareyards.com/1.jpg"}</script>
+      <script type="application/ld+json">{"@type":"RentAction","price":"32000","url":"https://www.squareyards.com/rental-2-bhk/1","location":{"address":{"streetAddress":"Thanisandra Main Road","addressLocality":"Bangalore"}}}</script>
+      </head><body>${'x'.repeat(250)}</body></html>
+    `;
+    const syRes = await collectSquareYards(
+      { maxPages: 1 },
+      { fetchImpl: async () => mockHtmlResponse(syHtml), skipDelay: true }
+    );
+    assert.equal(syRes.status, 'ok');
+    assert.equal(syRes.accepted, 1);
+    assert.equal(syRes.items[0].rent, 32000);
+    assert.equal(syRes.items[0].areaSqft, 1100);
+    assert.equal(syRes.items[0].locality, 'Thanisandra');
+
+    const fmHtml = `<html><head><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({
+      props: {
+        pageProps: {
+          serverData: [
+            { id: 'fm1', name: 'Ananya', address: 'Richmond Town, Bengaluru, Karnataka', partnerGender: 'Female', rent: '23000', images: [] },
+            { id: 'fm2', name: 'Low', address: 'Bengaluru', partnerGender: 'Any', rent: '100', images: [] },
+          ],
+        },
+      },
+    })}</script></head><body></body></html>`;
+    const fmRes = await collectFlatMate(
+      { maxItems: 10 },
+      { fetchImpl: async () => mockHtmlResponse(fmHtml) }
+    );
+    assert.equal(fmRes.status, 'ok');
+    assert.equal(fmRes.accepted, 1);
+    assert.equal(fmRes.items[0].locality, 'Richmond Town');
+    assert.equal(fmRes.items[0].rent, 23000);
   });
 });

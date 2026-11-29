@@ -65,7 +65,7 @@ export function normalizeListing(raw) {
     tenantPreference,
     brokerage,
     intent,
-    areaSqft: raw.areaSqft ? Number(raw.areaSqft) || null : null,
+    areaSqft: raw.areaSqft ? Number(raw.areaSqft) || null : parsed.areaSqft,
     locality: geo.locality,
     zone: geo.zone,
     address: cleanText(raw.address || geo.locality, 200),

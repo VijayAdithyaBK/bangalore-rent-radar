@@ -49,11 +49,10 @@ export async function runPortalCollector({
         continue;
       }
 
-      const candidates = [];
-      if (customExtractor) {
-        candidates.push(...customExtractor(html, url));
+      const candidates = customExtractor ? [...customExtractor(html, url)] : [];
+      if (candidates.length === 0) {
+        candidates.push(...extractStandardPortalCandidates(html, url));
       }
-      candidates.push(...extractStandardPortalCandidates(html, url));
 
       for (const raw of candidates) {
         result.fetchedRaw += 1;

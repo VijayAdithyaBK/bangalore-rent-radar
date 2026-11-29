@@ -35,6 +35,14 @@
       "enabled": true,
       "maxPages": 2
     },
+    "squareyards": {
+      "enabled": true,
+      "maxPages": 2
+    },
+    "flatmate": {
+      "enabled": true,
+      "maxItems": 40
+    },
     "facebook": {
       "enabled": true,
       "apifyActorMarketplace": "apify/facebook-marketplace-scraper",

@@ -72,7 +72,7 @@ export const LOCALITIES = [
   { name: 'Marathahalli', zone: 'East', lat: 12.9591, lng: 77.6974, aliases: ['marathalli', 'munnekolala', 'spice garden', 'karthik nagar', 'aswath nagar'] },
   { name: 'Brookefield', zone: 'East', lat: 12.9655, lng: 77.7175, aliases: ['aecs layout', 'aces layout', 'itpl main road'] },
   { name: 'Kundalahalli', zone: 'East', lat: 12.9675, lng: 77.7155, aliases: ['kundanhalli', 'kundalahalli gate'] },
-  { name: 'Whitefield', zone: 'East', lat: 12.9698, lng: 77.7500, aliases: ['itpl', 'itpb', 'hope farm', 'hopefarm', 'kadugodi', 'nallurhalli', 'borewell road', 'immadihalli', 'channasandra whitefield', 'pattandur agrahara', 'vydehi', 'shantiniketan'] },
+  { name: 'Whitefield', zone: 'East', lat: 12.9698, lng: 77.7500, aliases: ['itpl', 'itpb', 'hope farm', 'hopefarm', 'kadugodi', 'nallurhalli', 'borewell road', 'immadihalli', 'channasandra whitefield', 'pattandur agrahara', 'vydehi', 'shantiniketan', 'dodsworth layout'] },
   { name: 'Hoodi', zone: 'East', lat: 12.9918, lng: 77.7161, aliases: ['hoodi circle', 'graphite india', 'seetharampalya', 'garudacharpalya'] },
   { name: 'Mahadevapura', zone: 'East', lat: 12.9912, lng: 77.6921, aliases: ['mahadevpura', 'doddanekundi', 'doddanekkundi', 'bagmane constellation'] },
   { name: 'KR Puram', zone: 'East', lat: 13.0085, lng: 77.6955, aliases: ['krishnarajapuram', 'k r puram', 'tc palya', 'ramamurthy nagar', 'tin factory', 'bhattarahalli', 'medahalli'] },
@@ -84,11 +84,11 @@ export const LOCALITIES = [
   { name: 'Koramangala', zone: 'South-East', lat: 12.9352, lng: 77.6245, aliases: ['kormangala', 'sony world', 'forum mall', 'st bed', 's t bed', 'ejipura', 'koramangala 1st block', 'koramangala 4th block', 'koramangala 5th block', 'koramangala 6th block', 'koramangala 7th block', 'koramangala 8th block'] },
   { name: 'HSR Layout', zone: 'South-East', lat: 12.9121, lng: 77.6446, aliases: ['hsr', 'agara', '27th main hsr', 'sector 1 hsr', 'sector 2 hsr', 'sector 3 hsr', 'sector 6 hsr', 'sector 7 hsr', 'parangi palya', 'somasundarapalya'] },
   { name: 'Bellandur', zone: 'South-East', lat: 12.9260, lng: 77.6762, aliases: ['ecospace', 'embassy tech village', 'etv', 'ibblur', 'green glen layout', 'devarabisanahalli', 'devarabeesanahalli'] },
-  { name: 'Sarjapur Road', zone: 'South-East', lat: 12.9102, lng: 77.6845, aliases: ['sarjapur', 'sarjapura', 'kaikondrahalli', 'kasavanahalli', 'carmelaram', 'doddakannelli', 'ambalipura', 'junnasandra', 'hosa road', 'kodathi'] },
+  { name: 'Sarjapur Road', zone: 'South-East', lat: 12.9102, lng: 77.6845, aliases: ['sarjapur', 'sarjapura', 'kaikondrahalli', 'kasavanahalli', 'kasavanhalli', 'carmelaram', 'doddakannelli', 'ambalipura', 'junnasandra', 'hosa road', 'kodathi'] },
   { name: 'Haralur', zone: 'South-East', lat: 12.9056, lng: 77.6611, aliases: ['haralur road', 'kudlu', 'kudlu gate'] },
   { name: 'BTM Layout', zone: 'South-East', lat: 12.9166, lng: 77.6101, aliases: ['btm', 'btm 1st stage', 'btm 2nd stage', 'madiwala', 'tavarekere', 'silk board', 'roopena agrahara'] },
   { name: 'Bommanahalli', zone: 'South-East', lat: 12.9030, lng: 77.6241, aliases: ['hongasandra', 'garvebhavipalya', 'begur', 'begur road', 'singasandra'] },
-  { name: 'Electronic City', zone: 'South-East', lat: 12.8452, lng: 77.6602, aliases: ['ecity', 'e-city', 'electronic city phase 1', 'electronic city phase 2', 'neeladri', 'neeladri nagar', 'konappana agrahara', 'hebbagodi', 'chandapura'] },
+  { name: 'Electronic City', zone: 'South-East', lat: 12.8452, lng: 77.6602, aliases: ['ecity', 'e-city', 'electronic city phase 1', 'electronic city phase 2', 'neeladri', 'neeladri nagar', 'konappana agrahara', 'hebbagodi', 'chandapura', 'attibele'] },
 
   // South
   { name: 'Jayanagar', zone: 'South', lat: 12.9299, lng: 77.5838, aliases: ['jaya nagar', 'lalbagh', 'south end circle', 'madhavan park'] },

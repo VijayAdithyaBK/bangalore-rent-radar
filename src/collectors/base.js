@@ -96,12 +96,14 @@ export function findObjectsDeep(root, predicate, maxResults = 200) {
 export function isWafChallengePage(html, status = 200) {
   if (status === 403 || status === 429) return true;
   if (!html || html.length < 200) return true;
+  // Full rendered pages (>60KB) often mention "captcha" in contact/enquiry scripts; not a WAF block
+  if (status === 200 && html.length > 60000) return false;
   const lower = html.toLowerCase();
   return (
     lower.includes('captcha') ||
     lower.includes('cf-browser-verification') ||
     lower.includes('datadome') ||
-    lower.includes('access denied') && lower.includes('akamai') ||
+    (lower.includes('access denied') && lower.includes('akamai')) ||
     lower.includes('verify you are human')
   );
 }

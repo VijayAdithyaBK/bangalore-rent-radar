@@ -159,6 +159,14 @@ export function detectScamSignals(listing) {
   return flags;
 }
 
+export function extractAreaSqft(text) {
+  if (!text) return null;
+  const m = String(text).match(/\b(\d{1,2},\d{3}|\d{3,5})\s*(?:sq\.?\s*ft|sqft|sft)\b/i);
+  if (!m) return null;
+  const val = Number(m[1].replace(/,/g, ''));
+  return val >= 150 && val <= 15000 ? val : null;
+}
+
 export function parseListingText(text, source = '') {
   return {
     rent: extractRent(text),
@@ -168,5 +176,6 @@ export function parseListingText(text, source = '') {
     tenantPreference: extractTenantPreference(text),
     brokerage: extractBrokerageType(text, source),
     intent: extractIntent(text),
+    areaSqft: extractAreaSqft(text),
   };
 }

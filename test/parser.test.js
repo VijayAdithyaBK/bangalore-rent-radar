@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   detectScamSignals,
+  extractAreaSqft,
   extractDeposit,
   extractIntent,
   extractPropertyType,
@@ -36,9 +37,10 @@ describe('Rental listing text parser', () => {
     assert.equal(extractIntent('2BHK available for rent in Whitefield from 1st Dec, rent 30k'), 'available');
   });
 
-  it('extracts rent and deposit edge cases', () => {
+  it('extracts rent, deposit, and areaSqft edge cases', () => {
     assert.equal(extractRent('Monthly rent Rs. 42,000 per month'), 42000);
     assert.equal(extractDeposit('Deposit: 2 Lakhs'), 200000);
+    assert.equal(extractAreaSqft('Spacious 1,250 sq.ft flat'), 1250);
     assert.equal(extractPropertyType('Spacious 2 BHK apartment'), '2 BHK');
     assert.equal(extractPropertyType('1RK studio near metro'), '1 RK / Studio');
   });
