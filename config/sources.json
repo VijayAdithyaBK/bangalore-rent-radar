@@ -1,0 +1,71 @@
+{
+  "city": "Bengaluru",
+  "retentionDays": 21,
+  "maxListings": 1500,
+  "sources": {
+    "reddit": {
+      "enabled": true,
+      "subreddits": [
+        "bangalorerentals",
+        "BangaloreNoBroker",
+        "FlatmatesBangalore",
+        "bangalore"
+      ],
+      "bangaloreKeywordsOnlyForGeneralSubs": ["bangalore"],
+      "postsPerSubreddit": 50
+    },
+    "nobroker": {
+      "enabled": true,
+      "maxPages": 3,
+      "perPage": 20
+    },
+    "magicbricks": {
+      "enabled": true,
+      "maxPages": 2
+    },
+    "ninetynineacres": {
+      "enabled": true,
+      "maxPages": 2
+    },
+    "housing": {
+      "enabled": true,
+      "maxPages": 2
+    },
+    "olx": {
+      "enabled": true,
+      "maxPages": 2
+    },
+    "facebook": {
+      "enabled": true,
+      "apifyActorMarketplace": "apify/facebook-marketplace-scraper",
+      "apifyActorGroups": "apify/facebook-groups-scraper",
+      "marketplaceSearchUrls": [
+        "https://www.facebook.com/marketplace/bangalore/propertyrentals"
+      ],
+      "groupUrls": [
+        "https://www.facebook.com/groups/flatsandflatmatesbangalore/",
+        "https://www.facebook.com/groups/BangaloreFlatsWithoutBroker/"
+      ],
+      "maxItemsPerTarget": 40
+    },
+    "instagram": {
+      "enabled": true,
+      "apifyActor": "apify/instagram-scraper",
+      "hashtags": [
+        "bangalorerentals",
+        "flatsinbangalore",
+        "flatmatesbangalore"
+      ],
+      "accounts": [],
+      "maxItems": 40
+    },
+    "rss": {
+      "enabled": true,
+      "feeds": []
+    },
+    "localImport": {
+      "enabled": true,
+      "directory": "data/imports"
+    }
+  }
+}

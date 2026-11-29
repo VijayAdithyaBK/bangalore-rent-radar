@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+playwright-state/
+*.log
+.DS_Store
+Thumbs.db
+data/imports/*.json
+data/imports/*.csv
+!data/imports/sample-social-import.example.json

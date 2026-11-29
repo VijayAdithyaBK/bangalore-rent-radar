@@ -1,0 +1,34 @@
+{
+  "listings": [
+    {
+      "source": "facebook_groups",
+      "sourceLabel": "Facebook Groups",
+      "externalId": "fb-grp-sample-001",
+      "title": "Single room available in spacious 3BHK in Indiranagar 100ft Road",
+      "description": "Looking for a chill male flatmate for 1 room with attached washroom in a semi-furnished 3BHK near CMH Road, Indiranagar. Rent 24k, deposit 75k. No brokerage, direct owner.",
+      "url": "https://www.facebook.com/groups/flatsandflatmatesbangalore/",
+      "locality": "Indiranagar",
+      "postedAt": "2026-11-28T10:00:00Z"
+    },
+    {
+      "source": "facebook_marketplace",
+      "sourceLabel": "Facebook Marketplace",
+      "externalId": "fb-mkt-sample-002",
+      "title": "2BHK Fully Furnished Flat for Rent in Koramangala 4th Block",
+      "description": "Ready to move 2BHK near Sony World Signal, Koramangala. Rent Rs 38,000, deposit 1.5L. Covered parking, power backup. Families and bachelors allowed.",
+      "url": "https://www.facebook.com/marketplace/bangalore/propertyrentals",
+      "locality": "Koramangala",
+      "postedAt": "2026-11-28T12:30:00Z"
+    },
+    {
+      "source": "instagram",
+      "sourceLabel": "Instagram",
+      "externalId": "ig-sample-003",
+      "title": "Female flatmate needed in HSR Layout Sector 2 - 2BHK",
+      "description": "1 room available in a sunlit 2BHK in HSR Layout Sector 2. Rent 19k, deposit 50k. Fully furnished with washing machine & fridge. DM @blr_housing_finds",
+      "url": "https://www.instagram.com/explore/tags/bangalorerentals/",
+      "locality": "HSR Layout",
+      "postedAt": "2026-11-28T15:00:00Z"
+    }
+  ]
+}

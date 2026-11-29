@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bangalore Rent Radar — Unified Bengaluru Rental Aggregator</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">BLR ONLY</span>
+        <div>
+          <h1>Bangalore Rent Radar</h1>
+          <p class="subtitle">Aggregated rentals across Reddit, NoBroker, 99acres, MagicBricks, Housing, OLX &amp; Social Groups</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="meta-pill" id="lastUpdatedPill">Last updated: —</div>
+        <button type="button" class="btn btn-secondary" id="openStatusBtn">Source Health</button>
+        <button type="button" class="btn btn-secondary" id="viewToggleBtn">Map View</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <aside class="filters-panel" aria-label="Listing filters">
+      <div class="panel-header">
+        <h2>Filters</h2>
+        <button type="button" class="link-btn" id="resetFiltersBtn">Reset all</button>
+      </div>
+
+      <div class="filter-group">
+        <label for="searchInput">Search locality, society, keywords</label>
+        <input type="search" id="searchInput" placeholder="e.g. Indiranagar, 2BHK, metro..." />
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-group">
+          <label for="zoneSelect">Zone</label>
+          <select id="zoneSelect">
+            <option value="">All Bengaluru</option>
+            <option value="East">East (Whitefield, Indiranagar...)</option>
+            <option value="South-East">South-East (Koramangala, HSR, Bellandur...)</option>
+            <option value="South">South (Jayanagar, JP Nagar...)</option>
+            <option value="Central">Central (MG Rd, Richmond...)</option>
+            <option value="North">North (Hebbal, Yelahanka...)</option>
+            <option value="West">West (Malleswaram, Rajajinagar...)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="localitySelect">Locality</label>
+          <select id="localitySelect">
+            <option value="">All localities</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label for="typeSelect">Property / Room Type</label>
+        <select id="typeSelect">
+          <option value="">All types</option>
+          <option value="1 RK / Studio">1 RK / Studio</option>
+          <option value="1 BHK">1 BHK</option>
+          <option value="2 BHK">2 BHK</option>
+          <option value="3 BHK">3 BHK</option>
+          <option value="4+ BHK">4+ BHK</option>
+          <option value="Flatmate / Shared">Flatmate / Shared</option>
+          <option value="PG / Coliving">PG / Coliving</option>
+          <option value="House / Villa">House / Villa</option>
+        </select>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-group">
+          <label for="minRentInput">Min Rent (₹)</label>
+          <input type="number" id="minRentInput" min="0" step="1000" placeholder="5000" />
+        </div>
+        <div class="filter-group">
+          <label for="maxRentInput">Max Rent (₹)</label>
+          <input type="number" id="maxRentInput" min="0" step="1000" placeholder="60000" />
+        </div>
+      </div>
+
+      <div class="quick-chips" aria-label="Quick max rent presets">
+        <button type="button" class="chip" data-max-rent="15000">≤ ₹15k</button>
+        <button type="button" class="chip" data-max-rent="25000">≤ ₹25k</button>
+        <button type="button" class="chip" data-max-rent="40000">≤ ₹40k</button>
+        <button type="button" class="chip" data-max-rent="60000">≤ ₹60k</button>
+      </div>
+
+      <div class="filter-group">
+        <label for="furnishingSelect">Furnishing</label>
+        <select id="furnishingSelect">
+          <option value="">Any</option>
+          <option value="Fully Furnished">Fully Furnished</option>
+          <option value="Semi-Furnished">Semi-Furnished</option>
+          <option value="Unfurnished">Unfurnished</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="sourceSelect">Source</label>
+        <select id="sourceSelect">
+          <option value="">All sources</option>
+          <option value="reddit">Reddit</option>
+          <option value="nobroker">NoBroker</option>
+          <option value="magicbricks">MagicBricks</option>
+          <option value="ninetynineacres">99acres</option>
+          <option value="housing">Housing.com</option>
+          <option value="olx">OLX</option>
+          <option value="facebook_marketplace">Facebook Marketplace</option>
+          <option value="facebook_groups">Facebook Groups</option>
+          <option value="instagram">Instagram</option>
+          <option value="rss">RSS / Feeds</option>
+          <option value="local_import">Local Imports</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="sortSelect">Sort By</label>
+        <select id="sortSelect">
+          <option value="newest">Newest first</option>
+          <option value="rent-asc">Rent: Low to High</option>
+          <option value="rent-desc">Rent: High to Low</option>
+        </select>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="noBrokerOnly" /> No Brokerage / Owner only</label>
+        <label class="toggle"><input type="checkbox" id="hideSeeking" checked /> Hide "Looking for flat" posts</label>
+        <label class="toggle"><input type="checkbox" id="hideScams" checked /> Hide flagged scam patterns</label>
+        <label class="toggle"><input type="checkbox" id="savedOnly" /> Saved shortlist only (<span id="savedCount">0</span>)</label>
+      </div>
+    </aside>
+
+    <section class="results-area">
+      <div class="results-toolbar">
+        <div id="resultsCount" class="results-count">Loading Bengaluru listings...</div>
+        <div id="sourcePills" class="source-pills"></div>
+      </div>
+
+      <div id="mapContainer" class="map-container hidden">
+        <div id="map"></div>
+      </div>
+
+      <div id="listingsGrid" class="listings-grid"></div>
+    </section>
+  </main>
+
+  <dialog id="statusDialog" class="status-dialog">
+    <div class="dialog-head">
+      <h3>Collector &amp; Source Health</h3>
+      <button type="button" class="link-btn" id="closeStatusBtn">Close</button>
+    </div>
+    <p class="dialog-note">
+      GitHub Actions refreshes public/API sources every 4 hours. Gated platforms (Facebook Marketplace, Facebook Groups, Instagram) run via <code>APIFY_TOKEN</code> secret or local <code>tools/browser-extract.mjs</code> exports into <code>data/imports/</code>.
+    </p>
+    <div id="statusBody" class="status-body"></div>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

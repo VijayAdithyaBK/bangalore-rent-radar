@@ -1,0 +1,25 @@
+{
+  "name": "bangalore-rent-radar",
+  "version": "1.0.0",
+  "description": "Automated multi-source rental property aggregator strictly for Bengaluru (Bangalore), with GitHub Actions updates and a GitHub Pages search website.",
+  "type": "module",
+  "scripts": {
+    "scrape": "node src/cli.js run",
+    "scrape:dry": "node src/cli.js run --dry-run",
+    "validate": "node src/cli.js validate",
+    "test": "node --test test/*.test.js",
+    "serve": "npx serve docs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "bangalore",
+    "bengaluru",
+    "rental",
+    "real-estate",
+    "aggregator",
+    "github-pages"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,123 @@
+{
+  "city": "Bengaluru",
+  "updatedAt": "2026-11-29T03:18:52.200Z",
+  "incomingAccepted": 218,
+  "totalActiveListings": 224,
+  "bySourceCounts": {
+    "MagicBricks": 47,
+    "99acres": 47,
+    "NoBroker": 76,
+    "OLX": 54
+  },
+  "byZoneCounts": {
+    "Bengaluru": 67,
+    "South-East": 32,
+    "East": 30,
+    "West": 29,
+    "North": 26,
+    "Central": 2,
+    "South": 38
+  },
+  "collectors": [
+    {
+      "source": "reddit",
+      "label": "Reddit",
+      "status": "blocked",
+      "fetchedRaw": 0,
+      "accepted": 0,
+      "rejectedNonBangalore": 0,
+      "message": "r/bangalorerentals: Unexpected token '<', \"\n    <!DOCTYPE \"... is not valid JSON; r/BangaloreNoBroker: Unexpected token '<', \"\n    <!DOCTYPE \"... is not valid JSON; r/FlatmatesBangalore: Unexpected token '<', \"\n    <!DOCTYPE \"... is not valid JSON; r/bangalore: Unexpected token '<', \"\n    <!DOCTYPE \"... is not valid JSON",
+      "ranAt": "2026-11-29T03:18:34.074Z"
+    },
+    {
+      "source": "nobroker",
+      "label": "NoBroker",
+      "status": "ok",
+      "fetchedRaw": 78,
+      "accepted": 78,
+      "rejectedNonBangalore": 0,
+      "message": "Fetched 78 Bengaluru listings from NoBroker",
+      "ranAt": "2026-11-29T03:18:34.103Z"
+    },
+    {
+      "source": "magicbricks",
+      "label": "MagicBricks",
+      "status": "ok",
+      "fetchedRaw": 60,
+      "accepted": 60,
+      "rejectedNonBangalore": 0,
+      "message": "Extracted 60 Bengaluru listings from MagicBricks",
+      "ranAt": "2026-11-29T03:18:34.105Z"
+    },
+    {
+      "source": "ninetynineacres",
+      "label": "99acres",
+      "status": "blocked",
+      "fetchedRaw": 0,
+      "accepted": 0,
+      "rejectedNonBangalore": 0,
+      "message": "WAF/anti-bot challenge encountered at https://www.99acres.com/property-for-rent-in-bangalore-ffid; WAF/anti-bot challenge encountered at https://www.99acres.com/property-for-rent-in-bangalore-ffid-page-2 (Tip: run local browser collector tools/browser-extract.mjs if blocked on datacenter IP)",
+      "ranAt": "2026-11-29T03:18:34.106Z"
+    },
+    {
+      "source": "housing",
+      "label": "Housing.com",
+      "status": "blocked",
+      "fetchedRaw": 0,
+      "accepted": 0,
+      "rejectedNonBangalore": 0,
+      "message": "https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948: HTTP 406  for https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948; https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948?page=2: HTTP 406  for https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948?page=2 (Tip: run local browser collector tools/browser-extract.mjs if blocked on datacenter IP)",
+      "ranAt": "2026-11-29T03:18:34.106Z"
+    },
+    {
+      "source": "olx",
+      "label": "OLX",
+      "status": "ok",
+      "fetchedRaw": 80,
+      "accepted": 80,
+      "rejectedNonBangalore": 0,
+      "message": "Extracted 80 Bengaluru listings from OLX",
+      "ranAt": "2026-11-29T03:18:34.107Z"
+    },
+    {
+      "source": "facebook",
+      "label": "Facebook Marketplace & Groups",
+      "status": "skipped",
+      "fetchedRaw": 0,
+      "accepted": 0,
+      "rejectedNonBangalore": 0,
+      "message": "Requires APIFY_TOKEN secret for cloud runs, or run `node tools/browser-extract.mjs --source facebook` locally and commit data/imports/.",
+      "ranAt": "2026-11-29T03:18:34.109Z"
+    },
+    {
+      "source": "instagram",
+      "label": "Instagram Groups & Pages",
+      "status": "skipped",
+      "fetchedRaw": 0,
+      "accepted": 0,
+      "rejectedNonBangalore": 0,
+      "message": "Requires APIFY_TOKEN secret for cloud runs, or import posts via data/imports/ / tools/browser-extract.mjs.",
+      "ranAt": "2026-11-29T03:18:34.109Z"
+    },
+    {
+      "source": "rss",
+      "label": "RSS & Community Feeds",
+      "status": "skipped",
+      "fetchedRaw": 0,
+      "accepted": 0,
+      "rejectedNonBangalore": 0,
+      "message": "No custom RSS/JSON feeds configured in config/sources.json",
+      "ranAt": "2026-11-29T03:18:34.109Z"
+    },
+    {
+      "source": "local_import",
+      "label": "Social & Local Imports",
+      "status": "skipped",
+      "fetchedRaw": 0,
+      "accepted": 0,
+      "rejectedNonBangalore": 0,
+      "message": "No import files in data/imports/ (place exported FB/IG JSON or CSV here)",
+      "ranAt": "2026-11-29T03:18:34.109Z"
+    }
+  ]
+}
