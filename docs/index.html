@@ -3,160 +3,245 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bangalore Rent Radar — Unified Bengaluru Rental Aggregator</title>
+  <title>Bangalore Rent Radar — Bengaluru Rentals &amp; Flatmates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <span class="brand-badge">BLR ONLY</span>
-        <div>
-          <h1>Bangalore Rent Radar</h1>
-          <p class="subtitle">Aggregated rentals across Reddit, NoBroker, 99acres, MagicBricks, Housing, OLX &amp; Social Groups</p>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="./" class="brand" aria-label="Bangalore Rent Radar Home">
+          <svg class="brand-logo" viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="sofaGrad" x1="2" y1="4" x2="34" y2="24" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#E11D48" />
+                <stop offset="1" stop-color="#F26322" />
+              </linearGradient>
+            </defs>
+            <path d="M6 12V7.5C6 5.567 7.567 4 9.5 4h17C28.433 4 30 5.567 30 7.5V12" stroke="url(#sofaGrad)" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M3.5 14.5C3.5 13.119 4.619 12 6 12h1.5c1.381 0 2.5 1.119 2.5 2.5V17h16v-2.5c0-1.381 1.119-2.5 2.5-2.5H30c1.381 0 2.5 1.119 2.5 2.5v5c0 1.381-1.119 2.5-2.5 2.5H6c-1.381 0-2.5-1.119-2.5-2.5v-5Z" stroke="url(#sofaGrad)" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M7 22v2.5M29 22v2.5" stroke="url(#sofaGrad)" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span class="brand-name">RentRadar <span class="brand-city">BLR</span></span>
+        </a>
+      </div>
+
+      <form class="search-pill" id="searchForm" role="search">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Bengaluru locality, 2BHK, society..."
+          aria-label="Search Bengaluru rentals"
+        />
+        <button type="submit" class="search-circle-btn" aria-label="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </button>
+      </form>
+
+      <div class="topbar-right">
+        <button type="button" class="top-action-btn" id="savedQuickBtn" title="Toggle saved listings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+          </svg>
+          <span>Saved</span>
+          <span class="pill-count" id="savedCount">0</span>
+        </button>
+
+        <button type="button" class="top-action-btn" id="openStatusBtn" title="Source health & last sync">
+          <span class="health-dot" id="healthDot"></span>
+          <span id="lastUpdatedLabel">Sources</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main class="split-workspace">
+      <!-- Left Column: Header, Filter Pills & Scrollable Cards -->
+      <section class="list-column" id="listColumn" aria-label="Bengaluru rental listings">
+        <div class="city-header">
+          <div>
+            <h1 class="city-title">Bengaluru</h1>
+            <p class="listing-count" id="resultsCount">Loading listings...</p>
+          </div>
+
+          <label class="sort-control">
+            <span class="sort-label">Sort by:</span>
+            <select id="sortSelect" class="sort-select">
+              <option value="newest">Newest</option>
+              <option value="rent-asc">Rent: Low to High</option>
+              <option value="rent-desc">Rent: High to Low</option>
+            </select>
+          </label>
         </div>
-      </div>
-      <div class="topbar-actions">
-        <div class="meta-pill" id="lastUpdatedPill">Last updated: —</div>
-        <button type="button" class="btn btn-secondary" id="openStatusBtn">Source Health</button>
-        <button type="button" class="btn btn-secondary" id="viewToggleBtn">Map View</button>
-      </div>
-    </div>
-  </header>
 
-  <main class="container layout">
-    <aside class="filters-panel" aria-label="Listing filters">
-      <div class="panel-header">
-        <h2>Filters</h2>
-        <button type="button" class="link-btn" id="resetFiltersBtn">Reset all</button>
-      </div>
+        <!-- Horizontal Filter Pills -->
+        <div class="filter-pills-row" id="filterPillsRow">
+          <div class="pill-wrap">
+            <button type="button" class="filter-pill" data-popover="typePopover" id="typePillBtn">
+              <span id="typePillLabel">Property Type</span>
+            </button>
+            <div class="popover hidden" id="typePopover">
+              <div class="popover-title">Property / Room Type</div>
+              <div class="popover-chips" id="typeOptions">
+                <button type="button" class="pop-chip active" data-value="">All types</button>
+                <button type="button" class="pop-chip" data-value="1 RK / Studio">1 RK / Studio</button>
+                <button type="button" class="pop-chip" data-value="1 BHK">1 BHK</button>
+                <button type="button" class="pop-chip" data-value="2 BHK">2 BHK</button>
+                <button type="button" class="pop-chip" data-value="3 BHK">3 BHK</button>
+                <button type="button" class="pop-chip" data-value="4+ BHK">4+ BHK</button>
+                <button type="button" class="pop-chip" data-value="Flatmate / Shared">Flatmate / Shared</button>
+                <button type="button" class="pop-chip" data-value="PG / Coliving">PG / Coliving</button>
+                <button type="button" class="pop-chip" data-value="House / Villa">House / Villa</button>
+              </div>
+            </div>
+          </div>
 
-      <div class="filter-group">
-        <label for="searchInput">Search locality, society, keywords</label>
-        <input type="search" id="searchInput" placeholder="e.g. Indiranagar, 2BHK, metro..." />
-      </div>
+          <div class="pill-wrap">
+            <button type="button" class="filter-pill" data-popover="localityPopover" id="localityPillBtn">
+              <span id="localityPillLabel">Locality</span>
+            </button>
+            <div class="popover popover-wide hidden" id="localityPopover">
+              <div class="popover-title">Bengaluru Locality &amp; Zone</div>
+              <select id="zoneSelect" class="pop-select">
+                <option value="">All Zones</option>
+                <option value="East">East (Whitefield, Indiranagar...)</option>
+                <option value="South-East">South-East (Koramangala, HSR, Bellandur...)</option>
+                <option value="South">South (Jayanagar, JP Nagar...)</option>
+                <option value="Central">Central (MG Rd, Richmond...)</option>
+                <option value="North">North (Hebbal, Yelahanka...)</option>
+                <option value="West">West (Malleswaram, Rajajinagar...)</option>
+              </select>
+              <select id="localitySelect" class="pop-select">
+                <option value="">All Localities</option>
+              </select>
+            </div>
+          </div>
 
-      <div class="filter-row">
-        <div class="filter-group">
-          <label for="zoneSelect">Zone</label>
-          <select id="zoneSelect">
-            <option value="">All Bengaluru</option>
-            <option value="East">East (Whitefield, Indiranagar...)</option>
-            <option value="South-East">South-East (Koramangala, HSR, Bellandur...)</option>
-            <option value="South">South (Jayanagar, JP Nagar...)</option>
-            <option value="Central">Central (MG Rd, Richmond...)</option>
-            <option value="North">North (Hebbal, Yelahanka...)</option>
-            <option value="West">West (Malleswaram, Rajajinagar...)</option>
-          </select>
+          <div class="pill-wrap">
+            <button type="button" class="filter-pill" data-popover="pricePopover" id="pricePillBtn">
+              <span id="pricePillLabel">Price</span>
+            </button>
+            <div class="popover hidden" id="pricePopover">
+              <div class="popover-title">Monthly Rent (₹)</div>
+              <div class="pop-grid-2">
+                <input type="number" id="minRentInput" min="0" step="1000" placeholder="Min ₹" />
+                <input type="number" id="maxRentInput" min="0" step="1000" placeholder="Max ₹" />
+              </div>
+              <div class="popover-chips" style="margin-top:10px;">
+                <button type="button" class="pop-chip" data-max-rent="">Any</button>
+                <button type="button" class="pop-chip" data-max-rent="15000">≤ ₹15k</button>
+                <button type="button" class="pop-chip" data-max-rent="25000">≤ ₹25k</button>
+                <button type="button" class="pop-chip" data-max-rent="40000">≤ ₹40k</button>
+                <button type="button" class="pop-chip" data-max-rent="60000">≤ ₹60k</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pill-wrap">
+            <button type="button" class="filter-pill" data-popover="furnishingPopover" id="furnishingPillBtn">
+              <span id="furnishingPillLabel">Furnishing</span>
+            </button>
+            <div class="popover hidden" id="furnishingPopover">
+              <div class="popover-title">Furnishing</div>
+              <div class="popover-chips" id="furnishingOptions">
+                <button type="button" class="pop-chip active" data-value="">Any</button>
+                <button type="button" class="pop-chip" data-value="Fully Furnished">Fully Furnished</button>
+                <button type="button" class="pop-chip" data-value="Semi-Furnished">Semi-Furnished</button>
+                <button type="button" class="pop-chip" data-value="Unfurnished">Unfurnished</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pill-wrap">
+            <button type="button" class="filter-pill filter-pill-more" data-popover="morePopover" id="morePillBtn">
+              <span>More filters</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <div class="popover popover-right popover-wide hidden" id="morePopover">
+              <div class="popover-title">Source &amp; Preferences</div>
+              <label class="pop-field-label" for="sourceSelect">Platform Source</label>
+              <select id="sourceSelect" class="pop-select">
+                <option value="">All sources</option>
+                <option value="nobroker">NoBroker</option>
+                <option value="magicbricks">MagicBricks</option>
+                <option value="ninetynineacres">99acres</option>
+                <option value="olx">OLX</option>
+                <option value="housing">Housing.com</option>
+                <option value="reddit">Reddit</option>
+                <option value="facebook_marketplace">Facebook Marketplace</option>
+                <option value="facebook_groups">Facebook Groups</option>
+                <option value="instagram">Instagram</option>
+                <option value="rss">RSS / Feeds</option>
+                <option value="local_import">Local Imports</option>
+              </select>
+
+              <div class="pop-toggles">
+                <label class="pop-toggle"><input type="checkbox" id="noBrokerOnly" /> No Brokerage / Owner only</label>
+                <label class="pop-toggle"><input type="checkbox" id="hideSeeking" checked /> Hide "Looking for flat" posts</label>
+                <label class="pop-toggle"><input type="checkbox" id="hideScams" checked /> Hide flagged scam patterns</label>
+                <label class="pop-toggle"><input type="checkbox" id="savedOnly" /> Saved shortlist only</label>
+              </div>
+
+              <div class="pop-footer">
+                <button type="button" class="text-reset-btn" id="resetFiltersBtn">Reset all filters</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="filter-group">
-          <label for="localitySelect">Locality</label>
-          <select id="localitySelect">
-            <option value="">All localities</option>
-          </select>
+
+        <!-- Listing Cards Stack -->
+        <div class="cards-stack" id="listingsGrid"></div>
+      </section>
+
+      <!-- Right Column: Sticky Rounded Interactive Map -->
+      <section class="map-column" id="mapColumn" aria-label="Bengaluru rental map">
+        <div class="map-card-shell">
+          <div id="map"></div>
+
+          <!-- Top-Center Floating Pill -->
+          <label class="map-bounds-pill">
+            <input type="checkbox" id="searchAsMoveMap" />
+            <span class="custom-check" aria-hidden="true"></span>
+            <span>Search as I move the map</span>
+          </label>
+
+          <!-- Top-Right Custom Zoom Controls -->
+          <div class="map-zoom-stack">
+            <button type="button" class="zoom-btn zoom-plus" id="zoomInBtn" aria-label="Zoom in">+</button>
+            <button type="button" class="zoom-btn zoom-minus" id="zoomOutBtn" aria-label="Zoom out">−</button>
+          </div>
+
+          <!-- Floating Map Preview Card -->
+          <div class="map-preview-card hidden" id="mapPreviewCard"></div>
         </div>
-      </div>
+      </section>
+    </main>
 
-      <div class="filter-group">
-        <label for="typeSelect">Property / Room Type</label>
-        <select id="typeSelect">
-          <option value="">All types</option>
-          <option value="1 RK / Studio">1 RK / Studio</option>
-          <option value="1 BHK">1 BHK</option>
-          <option value="2 BHK">2 BHK</option>
-          <option value="3 BHK">3 BHK</option>
-          <option value="4+ BHK">4+ BHK</option>
-          <option value="Flatmate / Shared">Flatmate / Shared</option>
-          <option value="PG / Coliving">PG / Coliving</option>
-          <option value="House / Villa">House / Villa</option>
-        </select>
-      </div>
+    <!-- Mobile Map/List Floating Toggle -->
+    <button type="button" class="mobile-view-fab" id="mobileViewFab">
+      <span id="mobileViewFabText">Map View</span>
+    </button>
+  </div>
 
-      <div class="filter-row">
-        <div class="filter-group">
-          <label for="minRentInput">Min Rent (₹)</label>
-          <input type="number" id="minRentInput" min="0" step="1000" placeholder="5000" />
-        </div>
-        <div class="filter-group">
-          <label for="maxRentInput">Max Rent (₹)</label>
-          <input type="number" id="maxRentInput" min="0" step="1000" placeholder="60000" />
-        </div>
-      </div>
-
-      <div class="quick-chips" aria-label="Quick max rent presets">
-        <button type="button" class="chip" data-max-rent="15000">≤ ₹15k</button>
-        <button type="button" class="chip" data-max-rent="25000">≤ ₹25k</button>
-        <button type="button" class="chip" data-max-rent="40000">≤ ₹40k</button>
-        <button type="button" class="chip" data-max-rent="60000">≤ ₹60k</button>
-      </div>
-
-      <div class="filter-group">
-        <label for="furnishingSelect">Furnishing</label>
-        <select id="furnishingSelect">
-          <option value="">Any</option>
-          <option value="Fully Furnished">Fully Furnished</option>
-          <option value="Semi-Furnished">Semi-Furnished</option>
-          <option value="Unfurnished">Unfurnished</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label for="sourceSelect">Source</label>
-        <select id="sourceSelect">
-          <option value="">All sources</option>
-          <option value="reddit">Reddit</option>
-          <option value="nobroker">NoBroker</option>
-          <option value="magicbricks">MagicBricks</option>
-          <option value="ninetynineacres">99acres</option>
-          <option value="housing">Housing.com</option>
-          <option value="olx">OLX</option>
-          <option value="facebook_marketplace">Facebook Marketplace</option>
-          <option value="facebook_groups">Facebook Groups</option>
-          <option value="instagram">Instagram</option>
-          <option value="rss">RSS / Feeds</option>
-          <option value="local_import">Local Imports</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label for="sortSelect">Sort By</label>
-        <select id="sortSelect">
-          <option value="newest">Newest first</option>
-          <option value="rent-asc">Rent: Low to High</option>
-          <option value="rent-desc">Rent: High to Low</option>
-        </select>
-      </div>
-
-      <div class="toggles">
-        <label class="toggle"><input type="checkbox" id="noBrokerOnly" /> No Brokerage / Owner only</label>
-        <label class="toggle"><input type="checkbox" id="hideSeeking" checked /> Hide "Looking for flat" posts</label>
-        <label class="toggle"><input type="checkbox" id="hideScams" checked /> Hide flagged scam patterns</label>
-        <label class="toggle"><input type="checkbox" id="savedOnly" /> Saved shortlist only (<span id="savedCount">0</span>)</label>
-      </div>
-    </aside>
-
-    <section class="results-area">
-      <div class="results-toolbar">
-        <div id="resultsCount" class="results-count">Loading Bengaluru listings...</div>
-        <div id="sourcePills" class="source-pills"></div>
-      </div>
-
-      <div id="mapContainer" class="map-container hidden">
-        <div id="map"></div>
-      </div>
-
-      <div id="listingsGrid" class="listings-grid"></div>
-    </section>
-  </main>
-
+  <!-- Source Health Dialog -->
   <dialog id="statusDialog" class="status-dialog">
     <div class="dialog-head">
-      <h3>Collector &amp; Source Health</h3>
-      <button type="button" class="link-btn" id="closeStatusBtn">Close</button>
+      <div>
+        <h3>Collector &amp; Source Health</h3>
+        <p class="dialog-sub" id="dialogUpdatedText">Synced automatically every 4 hours via GitHub Actions</p>
+      </div>
+      <button type="button" class="dialog-close-btn" id="closeStatusBtn">✕</button>
     </div>
     <p class="dialog-note">
-      GitHub Actions refreshes public/API sources every 4 hours. Gated platforms (Facebook Marketplace, Facebook Groups, Instagram) run via <code>APIFY_TOKEN</code> secret or local <code>tools/browser-extract.mjs</code> exports into <code>data/imports/</code>.
+      All listings are filtered strictly to Bengaluru. Gated social sources (Facebook Marketplace, Facebook Groups, Instagram) sync via <code>APIFY_TOKEN</code> secret or local <code>tools/browser-extract.mjs</code> exports into <code>data/imports/</code>.
     </p>
     <div id="statusBody" class="status-body"></div>
   </dialog>
