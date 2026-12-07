@@ -1,6 +1,6 @@
 {
-  "name": "ಮನೆ ಬೇಕಾಗಿದೆ — Bengaluru Rental Map",
-  "short_name": "ಮನೆ ಬೇಕಾಗಿದೆ",
+  "name": "ಗೂಡು — Bengaluru Rental Map",
+  "short_name": "ಗೂಡು",
   "description": "Bengaluru-only rental and flatmate map powered by free public sources.",
   "start_url": "./",
   "scope": "./",
