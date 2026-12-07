@@ -3,234 +3,321 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#b83b0e" />
-  <meta name="description" content="Multi-source Bengaluru rental &amp; flatmate aggregator with interactive neighborhood map." />
+  <meta name="theme-color" content="#6e876c" />
+  <meta name="description" content="Illustrated Bengaluru rental &amp; flatmate territory map and 100% free multi-source aggregator." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="RentRadar BLR" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>Bangalore Rent Radar — Bengaluru Rentals &amp; Flatmates</title>
+  <title>RentRadar BLR — Illustrated Bengaluru Rental Territory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Header -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <a href="./" class="brand" aria-label="Bangalore Rent Radar Home">
-          <svg class="brand-logo" viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <linearGradient id="rustGrad" x1="2" y1="4" x2="34" y2="24" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#7D2509" />
-                <stop offset="0.38" stop-color="#C84513" />
-                <stop offset="0.6" stop-color="#F58233" />
-                <stop offset="1" stop-color="#8A2A0A" />
-              </linearGradient>
-            </defs>
-            <path d="M6 12V7.5C6 5.567 7.567 4 9.5 4h17C28.433 4 30 5.567 30 7.5V12" stroke="url(#rustGrad)" stroke-width="2.4" stroke-linecap="round" />
-            <path d="M3.5 14.5C3.5 13.119 4.619 12 6 12h1.5c1.381 0 2.5 1.119 2.5 2.5V17h16v-2.5c0-1.381 1.119-2.5 2.5-2.5H30c1.381 0 2.5 1.119 2.5 2.5v5c0 1.381-1.119 2.5-2.5 2.5H6c-1.381 0-2.5-1.119-2.5-2.5v-5Z" stroke="url(#rustGrad)" stroke-width="2.4" stroke-linejoin="round" />
-            <path d="M7 22v2.5M29 22v2.5" stroke="url(#rustGrad)" stroke-width="2.4" stroke-linecap="round" />
-          </svg>
-          <span class="brand-name">RentRadar</span>
-          <span class="brand-city">BLR</span>
-        </a>
-      </div>
+  <div class="paper-shell">
+    <!-- Editorial 3-Part Header -->
+    <header class="sketch-header">
+      <a href="./" class="brand" aria-label="RentRadar BLR Home">
+        <svg class="brand-mark" viewBox="0 0 42 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4 27 L15 7 L25 27 Z" stroke="#6f8769" stroke-width="1.8" stroke-linejoin="round" fill="rgba(143,167,136,0.22)"/>
+          <path d="M16 27 L27 5 L38 27 Z" stroke="#4f664a" stroke-width="1.8" stroke-linejoin="round" fill="rgba(111,135,105,0.16)"/>
+          <path d="M22 27 V20 H30 V27" stroke="#b84a1c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">RENTRADAR <span class="brand-sub">BLR</span></span>
+      </a>
 
-      <form class="search-pill" id="searchForm" role="search">
-        <div class="search-pill-segments">
-          <input
-            type="search"
-            id="searchInput"
-            placeholder="Bengaluru locality, 2BHK, society..."
-            aria-label="Search Bengaluru rentals"
-          />
-          <span class="search-divider" aria-hidden="true"></span>
-          <button type="button" class="search-meta-btn" id="quickBudgetBtn" title="Filter by budget">
-            <span id="searchBudgetSummary">Any budget</span>
-          </button>
-        </div>
-        <button type="submit" class="search-circle-btn" aria-label="Search">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-        </button>
-      </form>
+      <nav class="header-pill-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-pill-link active" data-nav-cat="all">Homes</button>
+        <a class="nav-pill-link" href="#territoryMapSection">Territory Map</a>
+        <button type="button" class="nav-pill-link" data-nav-action="nobroker">No-Brokerage</button>
+        <button type="button" class="nav-pill-link" data-nav-cat="flatmate">Flatmates</button>
+        <button type="button" class="nav-pill-link" data-nav-cat="budget25">Under ₹25k</button>
+        <button type="button" class="nav-pill-link" id="navSourcesBtn">Sources</button>
+      </nav>
 
-      <div class="topbar-right">
-        <button type="button" class="top-action-btn install-app-btn hidden" id="installAppBtn" title="Install RentRadar app">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
-          </svg>
-          <span>Install</span>
-        </button>
-
-        <button type="button" class="top-action-btn" id="savedQuickBtn" title="Toggle saved listings">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="header-actions">
+        <button type="button" class="circle-icon-btn" id="savedQuickBtn" title="Saved shortlist">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
           </svg>
-          <span class="btn-hide-xs">Saved</span>
-          <span class="pill-count" id="savedCount">0</span>
+          <span class="circle-badge" id="savedCount">0</span>
         </button>
 
-        <button type="button" class="top-action-btn top-profile-btn" id="openStatusBtn" title="Source health &amp; last sync">
+        <button type="button" class="circle-icon-btn" id="openStatusBtn" title="Source health">
           <span class="health-dot" id="healthDot"></span>
-          <span id="lastUpdatedLabel">Sources</span>
         </button>
+
+        <button type="button" class="cta-sage-pill" id="openFiltersBtn">
+          <span>Filters</span>
+          <span class="cta-badge hidden" id="activeFiltersBadge">0</span>
+        </button>
+
+        <button type="button" class="cta-sage-pill install-pill hidden" id="installAppBtn">Install</button>
       </div>
     </header>
 
-    <!-- Iconic Category Strip + Filters Button (Airbnb-inspired) -->
-    <nav class="category-bar" aria-label="Rental categories">
-      <div class="category-bar-inner">
-        <div class="category-scroll" id="categoryScroll">
-          <button type="button" class="cat-tab active" data-cat="all">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-5h6v5"/></svg>
-            <span>All Homes</span>
+    <!-- Editorial Title Hero -->
+    <section class="hero-intro" id="territoryMapSection">
+      <p class="breadcrumb-line">
+        <span id="lastUpdatedLabel">Synced</span> · <span>Bengaluru Only</span> · <span>Territory Map</span>
+      </p>
+      <h1 class="editorial-title">Bengaluru Territory Map</h1>
+      <p class="editorial-subtitle">
+        Click any hand-drawn neighborhood cottage to filter homes below, or switch to the live street map.
+      </p>
+    </section>
+
+    <!-- Centerpiece Illustrated Watercolor Territory Map + Street Map Toggle -->
+    <section class="territory-stage" aria-label="Interactive Bengaluru territory map">
+      <div class="territory-toolbar">
+        <div class="toolbar-left">
+          <button type="button" class="paper-chip-btn active" id="modeIllustratedBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
+            <span>Illustrated Map</span>
           </button>
-          <button type="button" class="cat-tab" data-cat="1bhk">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8"/><path d="M5 10V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/><path d="M3 16h18"/></svg>
-            <span>1 BHK</span>
+          <button type="button" class="paper-chip-btn" id="modeStreetBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            <span>Street Pins (OSM)</span>
           </button>
-          <button type="button" class="cat-tab" data-cat="2bhk">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></svg>
-            <span>2 BHK</span>
-          </button>
-          <button type="button" class="cat-tab" data-cat="3bhk">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M4 20V9l8-6 8 6v11"/><path d="M9 20v-6h6v6"/><path d="M8 10h8"/></svg>
-            <span>3+ BHK</span>
-          </button>
-          <button type="button" class="cat-tab" data-cat="studio">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14"/><path d="M3 12h6"/></svg>
-            <span>1 RK / Studio</span>
-          </button>
-          <button type="button" class="cat-tab" data-cat="flatmate">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>Flatmates</span>
-          </button>
-          <button type="button" class="cat-tab" data-cat="pg">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M22 4v16"/><path d="M2 10h20"/><path d="M2 17h20"/><path d="M6 10V7h4v3"/><path d="M6 17v-3h4v3"/></svg>
-            <span>PG / Coliving</span>
-          </button>
-          <button type="button" class="cat-tab" data-cat="budget25">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            <span>Under ₹25k</span>
-          </button>
-          <button type="button" class="cat-tab" data-cat="east">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-            <span>East BLR</span>
-          </button>
-          <button type="button" class="cat-tab" data-cat="southeast">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>Koramangala / HSR</span>
-          </button>
-          <button type="button" class="cat-tab" data-cat="furnished">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"/><path d="M2 11h20v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5Z"/><path d="M6 18v2M18 18v2"/></svg>
-            <span>Furnished</span>
+          <button type="button" class="paper-chip-btn hidden" id="clearMapLocBtn">
+            <span>All Bengaluru ×</span>
           </button>
         </div>
 
-        <button type="button" class="cat-scroll-btn" id="catScrollNextBtn" aria-label="Scroll categories right">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-
-        <button type="button" class="filters-trigger-btn" id="openFiltersBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
-            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
-            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
-            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
-          </svg>
-          <span>Filters</span>
-          <span class="filters-active-badge hidden" id="activeFiltersBadge">0</span>
-        </button>
+        <div class="map-floating-note" id="mapHoverSummary">
+          Hover or tap a cottage to inspect locality rent &amp; listings
+        </div>
       </div>
-    </nav>
 
-    <!-- Main Split Workspace -->
-    <main class="split-workspace" id="splitWorkspace">
-      <!-- Left Column: Quick Toggle Banner + Meta Row + 2-Column Photo Grid -->
-      <section class="list-column" id="listColumn" aria-label="Bengaluru rental listings">
-        <!-- Quick Switch Banner (inspired by "Display total price" banner) -->
-        <label class="quick-banner-toggle" for="noBrokerOnly">
-          <div class="quick-banner-copy">
-            <span class="quick-banner-title">No-Brokerage / Direct Owner only</span>
-            <span class="quick-banner-sub">Hide real-estate agents &amp; show zero-brokerage Bengaluru homes</span>
-          </div>
-          <span class="rust-switch">
-            <input type="checkbox" id="noBrokerOnly" />
-            <span class="rust-switch-track"></span>
-          </span>
+      <!-- 1. Hand-Drawn Watercolor SVG Territory Map -->
+      <div class="illustrated-map-wrap" id="illustratedMapWrap">
+        <svg class="territory-svg" viewBox="0 0 1120 620" role="img" aria-label="Illustrated map of Bengaluru rental neighborhoods">
+          <defs>
+            <filter id="watercolorWash" x="-8%" y="-8%" width="116%" height="116%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" />
+            </filter>
+            <radialGradient id="meadowGrad" cx="48%" cy="46%" r="55%">
+              <stop offset="0%" stop-color="#e5ebd2" />
+              <stop offset="55%" stop-color="#c9d9ac" />
+              <stop offset="100%" stop-color="#a8c18b" />
+            </radialGradient>
+            <radialGradient id="lakeGrad" cx="45%" cy="45%" r="60%">
+              <stop offset="0%" stop-color="#d8ecf2" />
+              <stop offset="70%" stop-color="#b9dbe6" />
+              <stop offset="100%" stop-color="#9ec9d8" />
+            </radialGradient>
+            <linearGradient id="terracottaRoof" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#cf622b" />
+              <stop offset="100%" stop-color="#9b3a12" />
+            </linearGradient>
+          </defs>
+
+          <!-- Organic Bengaluru Meadow Island -->
+          <path filter="url(#watercolorWash)" fill="url(#meadowGrad)" stroke="#92ad77" stroke-width="2" stroke-opacity="0.45"
+            d="M175,245 C140,165 235,88 355,74 C455,62 565,48 690,72 C815,96 945,135 972,248 C995,342 935,442 848,496 C748,558 585,574 445,556 C305,538 175,495 148,395 C132,335 192,295 175,245 Z" />
+
+          <!-- Subtle Inner Botanical Clearing Wash -->
+          <ellipse cx="520" cy="295" rx="255" ry="155" fill="#eef1dc" opacity="0.55" filter="url(#watercolorWash)" />
+
+          <!-- Watercolor Lakes (Hebbal, Ulsoor, Bellandur, Agara) -->
+          <path filter="url(#watercolorWash)" fill="url(#lakeGrad)" stroke="#88b8c8" stroke-width="1.2" opacity="0.88"
+            d="M425,112 C455,95 508,100 518,125 C526,144 495,164 456,162 C422,160 404,126 425,112 Z" />
+          <path filter="url(#watercolorWash)" fill="url(#lakeGrad)" stroke="#88b8c8" stroke-width="1.2" opacity="0.88"
+            d="M575,245 C605,232 645,242 648,266 C650,288 616,304 584,296 C556,288 552,256 575,245 Z" />
+          <path filter="url(#watercolorWash)" fill="url(#lakeGrad)" stroke="#88b8c8" stroke-width="1.2" opacity="0.92"
+            d="M620,398 C665,375 765,382 786,422 C804,458 756,496 688,492 C622,488 586,420 620,398 Z" />
+          <path filter="url(#watercolorWash)" fill="url(#lakeGrad)" stroke="#88b8c8" stroke-width="1.2" opacity="0.85"
+            d="M495,425 C525,414 565,424 568,448 C570,468 538,482 504,474 C478,468 474,435 495,425 Z" />
+
+          <!-- Hand-Drawn Winding Roads / Paths (Outer Ring Road, MG Road, Airport Rd, Hosur Rd) -->
+          <g fill="none" stroke="#f7f1de" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+            <path d="M510,75 C508,175 492,285 452,415 C425,495 395,528 380,552" stroke-width="9" />
+            <path d="M210,275 C365,282 520,276 690,268 C820,262 900,256 955,250" stroke-width="8.5" />
+            <path d="M310,165 C435,140 620,145 775,205 C875,245 885,365 760,445 C625,525 430,510 315,435 C235,380 230,200 310,165 Z" stroke-width="7" stroke-dasharray="1 0" />
+            <path d="M525,305 C590,360 660,425 755,515" stroke-width="7.5" />
+          </g>
+          <g fill="none" stroke="#c8bc9d" stroke-width="1.1" stroke-dasharray="5 6" opacity="0.65">
+            <path d="M510,75 C508,175 492,285 452,415" />
+            <path d="M210,275 C365,282 520,276 690,268 C820,262 900,256 955,250" />
+          </g>
+
+          <!-- Lake & Park Sketch Labels -->
+          <g font-family="Fraunces, Georgia, serif" font-size="12" font-style="italic" fill="#4f7480" opacity="0.85">
+            <text x="442" y="136">Hebbal Lake</text>
+            <text x="576" y="274">Ulsoor</text>
+            <text x="668" y="446">Bellandur Lake</text>
+            <text x="498" y="454">Agara</text>
+          </g>
+
+          <!-- Hand-Drawn Botanical Tree Clusters (Cubbon Park, Lalbagh & Perimeter Woods) -->
+          <g class="botanical-trees">
+            <!-- Perimeter & Park Trees -->
+            <g transform="translate(215,180)"><circle cx="0" cy="-6" r="14" fill="#7fa26c"/><circle cx="-10" cy="2" r="11" fill="#91b47b"/><circle cx="11" cy="3" r="10" fill="#6f925c"/><path d="M0,4 V16" stroke="#6c523e" stroke-width="2.2" stroke-linecap="round"/></g>
+            <g transform="translate(250,145)"><path d="M0,-22 L-11,4 H11 Z" fill="#6d915b"/><path d="M0,-12 L-13,10 H13 Z" fill="#5e824c"/><path d="M0,10 V17" stroke="#6c523e" stroke-width="2.2"/></g>
+            <g transform="translate(365,105)"><circle cx="0" cy="-4" r="13" fill="#82a66f"/><circle cx="10" cy="2" r="9" fill="#6f925c"/><path d="M0,6 V16" stroke="#6c523e" stroke-width="2"/></g>
+            <g transform="translate(615,105)"><path d="M0,-22 L-11,4 H11 Z" fill="#72965f"/><path d="M0,-11 L-13,10 H13 Z" fill="#5e824c"/><path d="M0,10 V17" stroke="#6c523e" stroke-width="2.2"/></g>
+            <g transform="translate(745,130)"><circle cx="0" cy="-5" r="14" fill="#88ab73"/><circle cx="-9" cy="3" r="10" fill="#6f925c"/><path d="M0,5 V16" stroke="#6c523e" stroke-width="2"/></g>
+            <g transform="translate(885,188)"><circle cx="0" cy="-5" r="15" fill="#789c66"/><circle cx="11" cy="3" r="10" fill="#92b57c"/><path d="M0,5 V17" stroke="#6c523e" stroke-width="2.2"/></g>
+            <g transform="translate(925,318)"><path d="M0,-24 L-12,4 H12 Z" fill="#6a8e58"/><path d="M0,-12 L-14,10 H14 Z" fill="#597d48"/><path d="M0,10 V18" stroke="#6c523e" stroke-width="2.2"/></g>
+            <g transform="translate(835,445)"><circle cx="0" cy="-5" r="13" fill="#7ea16b"/><circle cx="-9" cy="2" r="9" fill="#688a55"/><path d="M0,5 V16" stroke="#6c523e" stroke-width="2"/></g>
+            <g transform="translate(225,365)"><circle cx="0" cy="-5" r="14" fill="#7c9f68"/><circle cx="10" cy="2" r="10" fill="#8fb379"/><path d="M0,5 V16" stroke="#6c523e" stroke-width="2"/></g>
+            <g transform="translate(295,465)"><path d="M0,-22 L-11,4 H11 Z" fill="#6e915c"/><path d="M0,-10 L-13,10 H13 Z" fill="#5d7f4b"/><path d="M0,10 V18" stroke="#6c523e" stroke-width="2.2"/></g>
+            <!-- Cubbon Park Cluster -->
+            <g transform="translate(465,255)"><circle cx="0" cy="-4" r="12" fill="#739a60"/><circle cx="-11" cy="2" r="9" fill="#88ad74"/><circle cx="11" cy="3" r="9" fill="#638751"/></g>
+            <!-- Lalbagh Cluster -->
+            <g transform="translate(420,335)"><circle cx="0" cy="-4" r="13" fill="#789f64"/><circle cx="12" cy="2" r="9" fill="#8db278"/></g>
+            <text x="438" y="280" font-family="Fraunces, serif" font-size="11" font-style="italic" fill="#46633d">Cubbon Park</text>
+            <text x="385" y="360" font-family="Fraunces, serif" font-size="11" font-style="italic" fill="#46633d">Lalbagh</text>
+          </g>
+
+          <!-- Interactive Hand-Drawn Neighborhood Cottages Layer (populated/updated dynamically by app.js) -->
+          <g id="territoryNodesLayer"></g>
+        </svg>
+
+        <!-- Floating Sketch Tooltip when hovering/selecting a cottage -->
+        <div class="territory-tooltip hidden" id="territoryTooltip"></div>
+      </div>
+
+      <!-- 2. Live OpenStreetMap Street View (toggled via "Street Pins (OSM)" pill) -->
+      <div class="street-map-wrap hidden" id="streetMapWrap">
+        <div id="map"></div>
+
+        <label class="map-bounds-pill">
+          <input type="checkbox" id="searchAsMoveMap" />
+          <span class="custom-check" aria-hidden="true"></span>
+          <span>Search as I move the map</span>
         </label>
 
-        <div class="results-meta-bar">
-          <p class="listing-count" id="resultsCount">Loading listings...</p>
-
-          <div class="results-meta-right">
-            <button type="button" class="clear-inline-btn hidden" id="quickResetBtn">Clear filters</button>
-            <label class="sort-control">
-              <span class="sort-label">Sort:</span>
-              <select id="sortSelect" class="sort-select">
-                <option value="newest">Newest</option>
-                <option value="rent-asc">Rent: Low to High</option>
-                <option value="rent-desc">Rent: High to Low</option>
-              </select>
-            </label>
-          </div>
+        <div class="map-zoom-stack">
+          <button type="button" class="zoom-btn zoom-plus" id="zoomInBtn" aria-label="Zoom in">+</button>
+          <button type="button" class="zoom-btn zoom-minus" id="zoomOutBtn" aria-label="Zoom out">−</button>
         </div>
 
-        <!-- 2-Column Visual Listing Grid -->
-        <div class="cards-grid" id="listingsGrid"></div>
-      </section>
+        <div class="map-preview-card hidden" id="mapPreviewCard"></div>
+      </div>
+    </section>
 
-      <!-- Right Column: Sticky Rounded Interactive Map -->
-      <section class="map-column" id="mapColumn" aria-label="Bengaluru rental map">
-        <div class="map-card-shell">
-          <div id="map"></div>
+    <!-- Sketchbook Search, Quick Filters & Listing Gallery ("Homes") -->
+    <section class="homes-section" id="homesSection" aria-label="Bengaluru rental homes">
+      <div class="homes-header-row">
+        <div>
+          <h2 class="section-heading">Available Bengaluru Homes</h2>
+          <p class="listing-count" id="resultsCount">Loading listings...</p>
+        </div>
 
-          <!-- Top-Left Collapse / Expand Map Toggle -->
-          <button type="button" class="map-collapse-btn" id="mapExpandBtn" title="Toggle wider map" aria-label="Toggle wider map">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <form class="sketch-search-box" id="searchForm" role="search">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search locality, 2BHK, society..."
+            aria-label="Search Bengaluru rentals"
+          />
+          <button type="submit" class="sketch-search-btn" aria-label="Search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+            </svg>
           </button>
+        </form>
+      </div>
 
-          <!-- Top-Center Floating Pill -->
-          <label class="map-bounds-pill">
-            <input type="checkbox" id="searchAsMoveMap" />
-            <span class="custom-check" aria-hidden="true"></span>
-            <span>Search as I move the map</span>
+      <!-- Hand-drawn Style Filter Ribbon -->
+      <div class="sketch-filter-ribbon">
+        <div class="ribbon-chips" id="categoryScroll">
+          <button type="button" class="ribbon-chip active" data-cat="all">All Homes</button>
+          <button type="button" class="ribbon-chip" data-cat="1bhk">1 BHK</button>
+          <button type="button" class="ribbon-chip" data-cat="2bhk">2 BHK</button>
+          <button type="button" class="ribbon-chip" data-cat="3bhk">3+ BHK</button>
+          <button type="button" class="ribbon-chip" data-cat="studio">1 RK / Studio</button>
+          <button type="button" class="ribbon-chip" data-cat="flatmate">Flatmates</button>
+          <button type="button" class="ribbon-chip" data-cat="pg">PG / Coliving</button>
+          <button type="button" class="ribbon-chip" data-cat="budget25">Under ₹25k</button>
+          <button type="button" class="ribbon-chip" data-cat="furnished">Furnished</button>
+        </div>
+
+        <div class="ribbon-controls">
+          <label class="sketch-toggle-pill" for="noBrokerOnly">
+            <input type="checkbox" id="noBrokerOnly" />
+            <span class="mini-check"></span>
+            <span>No-Brokerage only</span>
           </label>
 
-          <!-- Top-Right Custom Zoom Controls -->
-          <div class="map-zoom-stack">
-            <button type="button" class="zoom-btn zoom-plus" id="zoomInBtn" aria-label="Zoom in">+</button>
-            <button type="button" class="zoom-btn zoom-minus" id="zoomOutBtn" aria-label="Zoom out">−</button>
-          </div>
+          <select id="sortSelect" class="sketch-sort-select" aria-label="Sort listings">
+            <option value="newest">Newest</option>
+            <option value="rent-asc">Rent: Low to High</option>
+            <option value="rent-desc">Rent: High to Low</option>
+          </select>
 
-          <!-- Floating Map Preview Card -->
-          <div class="map-preview-card hidden" id="mapPreviewCard"></div>
+          <button type="button" class="clear-inline-btn hidden" id="quickResetBtn">Clear</button>
         </div>
-      </section>
-    </main>
+      </div>
 
-    <!-- Mobile Map/List Floating Toggle -->
-    <button type="button" class="mobile-view-fab" id="mobileViewFab">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-      <span id="mobileViewFabText">Show map</span>
-    </button>
+      <!-- Illustrated Gallery Cards -->
+      <div class="cards-grid" id="listingsGrid"></div>
+    </section>
+
+    <!-- Editorial 3-Column Footer with Faint Botanical Silhouette -->
+    <footer class="sketch-footer">
+      <div class="footer-silhouette" aria-hidden="true">
+        <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+          <path fill="#e7e4d8" d="M0,120 L0,82 Q40,62 85,84 Q120,40 165,78 Q210,55 250,86 Q295,30 340,75 Q390,52 440,84 Q495,38 545,76 Q600,48 655,82 Q710,36 765,78 Q820,56 875,85 Q930,32 985,78 Q1040,54 1095,82 Q1150,45 1200,76 L1200,120 Z"/>
+        </svg>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-col-brand">
+          <div class="brand">
+            <svg class="brand-mark" viewBox="0 0 42 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4 27 L15 7 L25 27 Z" stroke="#6f8769" stroke-width="1.8" stroke-linejoin="round" fill="rgba(143,167,136,0.22)"/>
+              <path d="M16 27 L27 5 L38 27 Z" stroke="#4f664a" stroke-width="1.8" stroke-linejoin="round" fill="rgba(111,135,105,0.16)"/>
+            </svg>
+            <span class="brand-text">RENTRADAR BLR</span>
+          </div>
+          <p class="footer-note">
+            Strictly scoped to Bengaluru.<br/>100% free, keyless public sources &amp; OpenStreetMap.
+          </p>
+          <div class="footer-trust-card" id="footerStatsBadge">
+            <span class="trust-dot"></span>
+            <div>
+              <strong>Verified Free Sources</strong>
+              <span id="footerListingStat">1,500 Bengaluru homes</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-col-links">
+          <button type="button" class="footer-link-btn" data-nav-cat="all">All Homes</button>
+          <a class="footer-link-btn" href="#territoryMapSection">Territory Map</a>
+          <button type="button" class="footer-link-btn" data-nav-action="nobroker">No-Brokerage</button>
+          <button type="button" class="footer-link-btn" data-nav-cat="flatmate">Flatmates</button>
+          <button type="button" class="footer-link-btn" id="footerSourcesBtn">Source Health</button>
+          <button type="button" class="footer-link-btn" id="footerResetBtn">Reset Filters</button>
+        </div>
+
+        <div class="footer-col-cta">
+          <button type="button" class="footer-outline-pill" id="footerFiltersBtn">Open All Filters</button>
+          <p class="footer-sources-caption">Reddit · NoBroker · MagicBricks · 99acres · SquareYards · FlatMate.in · OLX</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <span>Bangalore Rent Radar · Open-Source PWA</span>
+        <span>Zero paid or freemium APIs</span>
+      </div>
+    </footer>
   </div>
 
   <!-- Filters Modal Dialog -->
   <dialog id="filtersDialog" class="app-dialog filters-dialog">
     <div class="dialog-head">
       <div>
-        <h3>Filters</h3>
-        <p class="dialog-sub">Refine Bengaluru rentals across all free sources</p>
+        <h3>Refine Bengaluru Homes</h3>
+        <p class="dialog-sub">Filter across all free &amp; keyless sources</p>
       </div>
       <button type="button" class="dialog-close-btn" id="closeFiltersBtn" aria-label="Close filters">✕</button>
     </div>
@@ -330,7 +417,7 @@
 
     <div class="filters-modal-foot">
       <button type="button" class="text-reset-btn" id="resetFiltersBtn">Clear all</button>
-      <button type="button" class="rust-primary-btn" id="applyFiltersBtn">Show homes</button>
+      <button type="button" class="sketch-primary-btn" id="applyFiltersBtn">Show homes</button>
     </div>
   </dialog>
 

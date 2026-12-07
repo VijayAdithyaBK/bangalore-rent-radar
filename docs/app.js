@@ -1,6 +1,23 @@
 const SAVED_KEY = 'blr_rent_radar_saved_v1';
 const PAGE_BATCH = 48;
 
+const TERRITORY_HUBS = [
+  { id: 'Hebbal', label: 'Hebbal', x: 488, y: 125, variant: 0, filterType: 'locality', value: 'Hebbal' },
+  { id: 'Yelahanka', label: 'Yelahanka', x: 610, y: 92, variant: 1, filterType: 'locality', value: 'Yelahanka' },
+  { id: 'Malleswaram', label: 'Malleswaram', x: 325, y: 195, variant: 2, filterType: 'locality', value: 'Malleswaram' },
+  { id: 'Rajajinagar', label: 'Rajajinagar', x: 255, y: 278, variant: 0, filterType: 'locality', value: 'Rajajinagar' },
+  { id: 'Central', label: 'MG Rd / Central', x: 472, y: 245, variant: 1, filterType: 'zone', value: 'Central' },
+  { id: 'Indiranagar', label: 'Indiranagar', x: 642, y: 228, variant: 2, filterType: 'locality', value: 'Indiranagar' },
+  { id: 'Whitefield', label: 'Whitefield', x: 855, y: 215, variant: 0, filterType: 'locality', value: 'Whitefield' },
+  { id: 'Marathahalli', label: 'Marathahalli', x: 785, y: 310, variant: 1, filterType: 'locality', value: 'Marathahalli' },
+  { id: 'Jayanagar', label: 'Jayanagar', x: 365, y: 382, variant: 2, filterType: 'locality', value: 'Jayanagar' },
+  { id: 'JPNagar', label: 'JP Nagar', x: 350, y: 472, variant: 0, filterType: 'locality', value: 'JP Nagar' },
+  { id: 'Koramangala', label: 'Koramangala', x: 545, y: 342, variant: 1, filterType: 'locality', value: 'Koramangala' },
+  { id: 'HSRLayout', label: 'HSR Layout', x: 562, y: 432, variant: 2, filterType: 'locality', value: 'HSR Layout' },
+  { id: 'Bellandur', label: 'Bellandur', x: 718, y: 392, variant: 0, filterType: 'locality', value: 'Bellandur' },
+  { id: 'ElectronicCity', label: 'Electronic City', x: 642, y: 508, variant: 1, filterType: 'locality', value: 'Electronic City' },
+];
+
 const state = {
   allListings: [],
   filtered: [],
@@ -9,23 +26,20 @@ const state = {
   savedIds: new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || '[]')),
   selectedId: null,
   activeCat: 'all',
+  activeHubId: null,
+  mapMode: 'illustrated',
   propertyType: '',
   furnishing: '',
   cardPhotoIdx: new Map(),
   map: null,
   markerLayer: null,
   markersById: new Map(),
-  mobileMapOpen: false,
-  mapExpanded: false,
 };
 
 const els = {
   searchForm: document.getElementById('searchForm'),
   search: document.getElementById('searchInput'),
-  quickBudgetBtn: document.getElementById('quickBudgetBtn'),
-  searchBudgetSummary: document.getElementById('searchBudgetSummary'),
   categoryScroll: document.getElementById('categoryScroll'),
-  catScrollNextBtn: document.getElementById('catScrollNextBtn'),
   openFiltersBtn: document.getElementById('openFiltersBtn'),
   closeFiltersBtn: document.getElementById('closeFiltersBtn'),
   applyFiltersBtn: document.getElementById('applyFiltersBtn'),
@@ -50,22 +64,29 @@ const els = {
   healthDot: document.getElementById('healthDot'),
   resetBtn: document.getElementById('resetFiltersBtn'),
   openStatusBtn: document.getElementById('openStatusBtn'),
+  navSourcesBtn: document.getElementById('navSourcesBtn'),
+  footerSourcesBtn: document.getElementById('footerSourcesBtn'),
+  footerFiltersBtn: document.getElementById('footerFiltersBtn'),
+  footerResetBtn: document.getElementById('footerResetBtn'),
+  footerListingStat: document.getElementById('footerListingStat'),
   closeStatusBtn: document.getElementById('closeStatusBtn'),
   statusDialog: document.getElementById('statusDialog'),
   statusBody: document.getElementById('statusBody'),
   dialogUpdatedText: document.getElementById('dialogUpdatedText'),
   detailDialog: document.getElementById('detailDialog'),
   detailDialogContent: document.getElementById('detailDialogContent'),
-  splitWorkspace: document.getElementById('splitWorkspace'),
-  mapExpandBtn: document.getElementById('mapExpandBtn'),
+  modeIllustratedBtn: document.getElementById('modeIllustratedBtn'),
+  modeStreetBtn: document.getElementById('modeStreetBtn'),
+  clearMapLocBtn: document.getElementById('clearMapLocBtn'),
+  mapHoverSummary: document.getElementById('mapHoverSummary'),
+  illustratedMapWrap: document.getElementById('illustratedMapWrap'),
+  streetMapWrap: document.getElementById('streetMapWrap'),
+  territoryNodesLayer: document.getElementById('territoryNodesLayer'),
+  territoryTooltip: document.getElementById('territoryTooltip'),
   searchAsMoveMap: document.getElementById('searchAsMoveMap'),
   zoomInBtn: document.getElementById('zoomInBtn'),
   zoomOutBtn: document.getElementById('zoomOutBtn'),
   mapPreviewCard: document.getElementById('mapPreviewCard'),
-  listColumn: document.getElementById('listColumn'),
-  mapColumn: document.getElementById('mapColumn'),
-  mobileViewFab: document.getElementById('mobileViewFab'),
-  mobileViewFabText: document.getElementById('mobileViewFabText'),
   installAppBtn: document.getElementById('installAppBtn'),
 };
 
@@ -78,6 +99,7 @@ async function init() {
   bindEvents();
   await loadData();
   populateLocalityDropdown();
+  renderTerritoryNodes();
   applyFiltersAndRender();
 }
 
@@ -96,6 +118,9 @@ async function loadData() {
     if (listingsRes.ok) {
       const payload = await listingsRes.json();
       state.allListings = Array.isArray(payload.listings) ? payload.listings : [];
+      if (els.footerListingStat) {
+        els.footerListingStat.textContent = `${state.allListings.length.toLocaleString('en-IN')} Bengaluru homes`;
+      }
       if (payload.updatedAt) {
         const rel = formatRelativeTime(payload.updatedAt);
         els.lastUpdatedLabel.textContent = `Updated ${rel}`;
@@ -126,7 +151,7 @@ function initMap() {
   state.markerLayer = window.L.layerGroup().addTo(state.map);
 
   state.map.on('moveend', () => {
-    if (els.searchAsMoveMap.checked) {
+    if (state.mapMode === 'street' && els.searchAsMoveMap.checked) {
       applyFiltersAndRender(false);
     }
   });
@@ -147,11 +172,143 @@ function populateLocalityDropdown() {
   }
 }
 
+function getHubStats(hub) {
+  const matching = state.allListings.filter((item) =>
+    hub.filterType === 'zone' ? item.zone === hub.value : item.locality === hub.value
+  );
+  const rents = matching.map((x) => x.rent).filter((r) => typeof r === 'number' && r > 0).sort((a, b) => a - b);
+  const medianRent = rents.length > 0 ? rents[Math.floor(rents.length / 2)] : null;
+  return { count: matching.length, medianRent };
+}
+
+function renderTerritoryNodes() {
+  if (!els.territoryNodesLayer) return;
+  const svgNS = 'http://www.w3.org/2000/svg';
+  els.territoryNodesLayer.innerHTML = '';
+
+  for (const hub of TERRITORY_HUBS) {
+    const stats = getHubStats(hub);
+    const isActive = state.activeHubId === hub.id;
+    const g = document.createElementNS(svgNS, 'g');
+    g.setAttribute('class', `territory-node ${isActive ? 'active' : ''}`);
+    g.setAttribute('transform', `translate(${hub.x}, ${hub.y})`);
+    g.setAttribute('data-hub-id', hub.id);
+
+    const pillText = stats.count > 0 ? `${hub.label} · ${stats.count}` : hub.label;
+    const pillWidth = Math.max(76, pillText.length * 6.9 + 18);
+
+    g.innerHTML = `
+      <circle class="node-ring" cx="0" cy="-4" r="30" fill="rgba(184, 74, 28, 0.16)" stroke="#b84a1c" stroke-width="1.8" stroke-dasharray="4 3"/>
+      ${renderHandDrawnHouseSvg(hub.variant)}
+      <rect class="node-pill" x="${-pillWidth / 2}" y="14" width="${pillWidth}" height="21" rx="10.5"/>
+      <text x="0" y="28" text-anchor="middle" fill="#fcfaf4" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700">${escapeHtml(pillText)}</text>
+    `;
+
+    g.addEventListener('mouseenter', () => showTerritoryTooltip(hub, stats));
+    g.addEventListener('click', () => selectTerritoryHub(hub, stats));
+    els.territoryNodesLayer.appendChild(g);
+  }
+}
+
+function renderHandDrawnHouseSvg(variant) {
+  if (variant === 1) {
+    // Tall illustrated apartment / cottage
+    return `
+      <g transform="translate(-17,-26)">
+        <path d="M5,34 V13 L17,4 L29,13 V34 Z" fill="#fcfaf4" stroke="#2c2823" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M2,14 L17,2 L32,14" fill="none" stroke="url(#terracottaRoof)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="13" y="22" width="8" height="12" rx="1.5" fill="#cf622b" stroke="#2c2823" stroke-width="1.3"/>
+        <rect x="9" y="13" width="5" height="5" fill="#d8ecf2" stroke="#2c2823" stroke-width="1.1"/>
+        <rect x="20" y="13" width="5" height="5" fill="#d8ecf2" stroke="#2c2823" stroke-width="1.1"/>
+      </g>
+    `;
+  }
+  if (variant === 2) {
+    // Wide cabin with chimney
+    return `
+      <g transform="translate(-19,-24)">
+        <rect x="26" y="4" width="5" height="8" fill="#d8cbb8" stroke="#2c2823" stroke-width="1.2"/>
+        <path d="M4,32 V14 L19,5 L34,14 V32 Z" fill="#f9f3e6" stroke="#2c2823" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M1,15 L19,3 L37,15" fill="none" stroke="url(#terracottaRoof)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="15" y="21" width="8" height="11" rx="1.5" fill="#6b8164" stroke="#2c2823" stroke-width="1.3"/>
+        <circle cx="10" cy="18" r="2.4" fill="#d8ecf2" stroke="#2c2823" stroke-width="1.1"/>
+        <circle cx="28" cy="18" r="2.4" fill="#d8ecf2" stroke="#2c2823" stroke-width="1.1"/>
+      </g>
+    `;
+  }
+  // Classic pitched-roof storybook house
+  return `
+    <g transform="translate(-16,-24)">
+      <path d="M4,32 V15 L16,5 L28,15 V32 Z" fill="#fcfaf4" stroke="#2c2823" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M1,16 L16,3 L31,16" fill="none" stroke="url(#terracottaRoof)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="12" y="21" width="8" height="11" rx="1.5" fill="#b84a1c" stroke="#2c2823" stroke-width="1.3"/>
+      <rect x="8" y="13" width="4.5" height="4.5" fill="#d8ecf2" stroke="#2c2823" stroke-width="1.1"/>
+      <rect x="19.5" y="13" width="4.5" height="4.5" fill="#d8ecf2" stroke="#2c2823" stroke-width="1.1"/>
+    </g>
+  `;
+}
+
+function showTerritoryTooltip(hub, stats) {
+  const medianText = stats.medianRent ? `Median ₹${shortK(stats.medianRent)}/mo` : 'Rent varies';
+  els.mapHoverSummary.textContent = `${hub.label}: ${stats.count} homes · ${medianText}`;
+  els.territoryTooltip.innerHTML = `
+    <h4 class="tooltip-title">${escapeHtml(hub.label)}</h4>
+    <p class="tooltip-meta">${stats.count} active listing${stats.count === 1 ? '' : 's'} · ${escapeHtml(medianText)}</p>
+    <button type="button" class="tooltip-btn" id="tooltipJumpBtn">Filter &amp; view homes ↓</button>
+  `;
+  els.territoryTooltip.classList.remove('hidden');
+  document.getElementById('tooltipJumpBtn')?.addEventListener('click', () => {
+    selectTerritoryHub(hub, stats, true);
+  });
+}
+
+function selectTerritoryHub(hub, stats, scrollToHomes = false) {
+  if (state.activeHubId === hub.id && !scrollToHomes) {
+    clearTerritoryHub();
+    return;
+  }
+  state.activeHubId = hub.id;
+  els.zone.value = hub.filterType === 'zone' ? hub.value : '';
+  els.locality.value = hub.filterType === 'locality' ? hub.value : '';
+  els.clearMapLocBtn.classList.remove('hidden');
+  showTerritoryTooltip(hub, stats);
+  renderTerritoryNodes();
+  applyFiltersAndRender();
+  if (scrollToHomes) {
+    document.getElementById('homesSection')?.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function clearTerritoryHub() {
+  state.activeHubId = null;
+  els.zone.value = '';
+  els.locality.value = '';
+  els.clearMapLocBtn.classList.add('hidden');
+  els.territoryTooltip.classList.add('hidden');
+  els.mapHoverSummary.textContent = 'Hover or tap a cottage to inspect locality rent & listings';
+  renderTerritoryNodes();
+  applyFiltersAndRender();
+}
+
+function setMapMode(mode) {
+  state.mapMode = mode;
+  const isStreet = mode === 'street';
+  els.modeIllustratedBtn.classList.toggle('active', !isStreet);
+  els.modeStreetBtn.classList.toggle('active', isStreet);
+  els.illustratedMapWrap.classList.toggle('hidden', isStreet);
+  els.streetMapWrap.classList.toggle('hidden', !isStreet);
+  if (isStreet) {
+    setTimeout(() => {
+      state.map?.invalidateSize();
+      renderMapMarkers();
+    }, 60);
+  }
+}
+
 function applyCategoryPreset(cat) {
   state.activeCat = cat;
   state.propertyType = '';
   state.furnishing = '';
-  els.zone.value = '';
   els.maxRent.value = '';
   els.minRent.value = '';
 
@@ -162,8 +319,6 @@ function applyCategoryPreset(cat) {
   else if (cat === 'flatmate') state.propertyType = 'Flatmate / Shared';
   else if (cat === 'pg') state.propertyType = 'PG / Coliving';
   else if (cat === 'budget25') els.maxRent.value = '25000';
-  else if (cat === 'east') els.zone.value = 'East';
-  else if (cat === 'southeast') els.zone.value = 'South-East';
   else if (cat === 'furnished') state.furnishing = 'Fully Furnished';
 
   syncFilterChipsFromState();
@@ -171,8 +326,11 @@ function applyCategoryPreset(cat) {
 }
 
 function syncFilterChipsFromState() {
-  document.querySelectorAll('.cat-tab').forEach((tab) => {
-    tab.classList.toggle('active', tab.getAttribute('data-cat') === state.activeCat);
+  document.querySelectorAll('.ribbon-chip').forEach((chip) => {
+    chip.classList.toggle('active', chip.getAttribute('data-cat') === state.activeCat);
+  });
+  document.querySelectorAll('.nav-pill-link[data-nav-cat]').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('data-nav-cat') === state.activeCat);
   });
   document.querySelectorAll('#typeOptions .pop-chip').forEach((c) => {
     c.classList.toggle('active', (c.getAttribute('data-value') || '') === state.propertyType);
@@ -194,7 +352,7 @@ function getFilteredListings() {
   const maxRent = els.maxRent.value ? Number(els.maxRent.value) : null;
   const source = els.source.value;
   const mapBounds =
-    els.searchAsMoveMap.checked && state.map ? state.map.getBounds() : null;
+    state.mapMode === 'street' && els.searchAsMoveMap.checked && state.map ? state.map.getBounds() : null;
 
   let items = state.allListings.filter((item) => {
     if (zone && item.zone !== zone) return false;
@@ -239,32 +397,28 @@ function applyFiltersAndRender(resetLimit = true) {
   state.filtered = getFilteredListings();
   syncSummaryIndicators();
 
-  els.resultsCount.textContent = `${state.filtered.length.toLocaleString('en-IN')} Bengaluru home${state.filtered.length === 1 ? '' : 's'}`;
+  const locSuffix = els.locality.value
+    ? ` in ${els.locality.value}`
+    : els.zone.value
+      ? ` in ${els.zone.value} Bengaluru`
+      : '';
+  els.resultsCount.textContent = `${state.filtered.length.toLocaleString('en-IN')} home${state.filtered.length === 1 ? '' : 's'}${locSuffix}`;
+
   renderCards();
-  renderMapMarkers();
+  if (state.mapMode === 'street') {
+    renderMapMarkers();
+  }
 
   if (state.selectedId) {
     const stillVisible = state.filtered.find((x) => x.id === state.selectedId);
     if (stillVisible) renderPreviewCard(stillVisible);
     else hidePreviewCard();
-  } else if (state.filtered.length > 0) {
-    const firstWithCoords = state.filtered.find((x) => x.lat && x.lng);
-    if (firstWithCoords) {
-      state.selectedId = firstWithCoords.id;
-      renderPreviewCard(firstWithCoords);
-      highlightMarker(firstWithCoords.id);
-    }
   }
 }
 
 function syncSummaryIndicators() {
   const minR = els.minRent.value;
   const maxR = els.maxRent.value;
-  let budgetText = 'Any budget';
-  if (minR && maxR) budgetText = `₹${shortK(minR)}–₹${shortK(maxR)}`;
-  else if (maxR) budgetText = `≤ ₹${shortK(maxR)}`;
-  else if (minR) budgetText = `≥ ₹${shortK(minR)}`;
-  els.searchBudgetSummary.textContent = budgetText;
 
   let activeCount = 0;
   if (state.propertyType) activeCount++;
@@ -283,6 +437,7 @@ function syncSummaryIndicators() {
   els.openFiltersBtn.classList.toggle('has-active', activeCount > 0);
   els.quickResetBtn.classList.toggle('hidden', activeCount === 0 && !els.search.value.trim() && state.activeCat === 'all');
   els.savedQuickBtn.classList.toggle('active', els.savedOnly.checked);
+  els.clearMapLocBtn.classList.toggle('hidden', !els.locality.value && !els.zone.value);
   els.applyFiltersBtn.textContent = `Show ${state.filtered.length.toLocaleString('en-IN')} homes`;
 }
 
@@ -290,11 +445,11 @@ function renderCards() {
   if (state.filtered.length === 0) {
     els.grid.innerHTML = `
       <div class="empty-state">
-        <h3>No Bengaluru listings match these filters</h3>
+        <h3>No Bengaluru homes match these filters</h3>
         <p>${
           state.allListings.length === 0
             ? 'No listings have been scraped yet. Trigger the GitHub Action or run <code>npm run scrape</code>.'
-            : 'Try switching categories, clearing filters, or zooming out on the map.'
+            : 'Try selecting another cottage on the territory map or clearing your active filters.'
         }</p>
       </div>
     `;
@@ -328,7 +483,7 @@ function renderCardHtml(item) {
     .join(' · ');
 
   const priceHtml = item.rent
-    ? `<span class="card-price">₹${item.rent.toLocaleString('en-IN')}</span> <span class="card-price-unit">/ month</span>`
+    ? `<span class="card-price">₹${item.rent.toLocaleString('en-IN')}</span> <span class="card-price-unit">/ mo</span>`
     : `<span class="card-price-muted">Rent on request</span>`;
 
   const dotsHtml =
@@ -362,7 +517,7 @@ function renderCardHtml(item) {
 
       <div class="card-body">
         <div class="card-title-row">
-          <h2 class="card-title">${escapeHtml(item.locality || item.title)}</h2>
+          <h3 class="card-title">${escapeHtml(item.locality || item.title)}</h3>
           <span class="card-zone-badge">${escapeHtml(item.zone || 'Bengaluru')}</span>
         </div>
 
@@ -465,7 +620,7 @@ function renderPreviewCard(item) {
       <h3 class="preview-title">${escapeHtml(item.title)}</h3>
       <p class="preview-loc">Bengaluru, ${escapeHtml(item.locality)} · ${escapeHtml(item.sourceLabel || item.source)}</p>
       <div class="preview-footer">
-        <span class="preview-specs">${escapeHtml(item.propertyType || 'Rental')}${item.furnishing && item.furnishing !== 'Unspecified' ? ` · ${escapeHtml(item.furnishing)}` : ''}</span>
+        <span class="preview-specs">${escapeHtml(item.propertyType || 'Rental')}</span>
         <span class="${item.rent ? 'card-price' : 'card-price-muted'}">${escapeHtml(rentText)}</span>
       </div>
       <div class="preview-actions">
@@ -533,13 +688,13 @@ function openDetailModal(id) {
       <p class="detail-description">${escapeHtml(item.description || item.address || 'No additional description provided.')}</p>
 
       <div class="detail-footer">
-        <button type="button" class="filters-trigger-btn" id="detailSaveBtn" data-detail-save="${escapeHtml(item.id)}">
+        <button type="button" class="paper-chip-btn" id="detailSaveBtn">
           ${heartSvg(isSaved)}
           <span>${isSaved ? 'Saved to Shortlist' : 'Save to Shortlist'}</span>
         </button>
         ${
           item.url
-            ? `<a class="rust-primary-btn" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open Original Listing ↗</a>`
+            ? `<a class="sketch-primary-btn" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open Original Listing ↗</a>`
             : ''
         }
       </div>
@@ -561,7 +716,7 @@ function renderStatusDialog() {
   }
 
   const okCount = state.status.collectors.filter((c) => c.status === 'ok').length;
-  els.healthDot.style.background = okCount > 0 ? 'var(--success)' : 'var(--warn)';
+  els.healthDot.style.background = okCount > 0 ? '#ffffff' : '#fde68a';
 
   els.statusBody.innerHTML = state.status.collectors
     .map((c) => {
@@ -587,6 +742,7 @@ function resetAllFilters() {
   els.source.value = '';
   els.sort.value = 'newest';
   state.activeCat = 'all';
+  state.activeHubId = null;
   state.propertyType = '';
   state.furnishing = '';
   els.noBrokerOnly.checked = false;
@@ -594,6 +750,9 @@ function resetAllFilters() {
   els.hideScams.checked = true;
   els.savedOnly.checked = false;
   els.searchAsMoveMap.checked = false;
+  els.territoryTooltip.classList.add('hidden');
+  els.mapHoverSummary.textContent = 'Hover or tap a cottage to inspect locality rent & listings';
+  renderTerritoryNodes();
   syncFilterChipsFromState();
   applyFiltersAndRender();
 }
@@ -605,30 +764,45 @@ function bindEvents() {
   });
   els.search.addEventListener('input', () => applyFiltersAndRender());
 
-  els.quickBudgetBtn.addEventListener('click', () => els.filtersDialog.showModal());
+  els.modeIllustratedBtn.addEventListener('click', () => setMapMode('illustrated'));
+  els.modeStreetBtn.addEventListener('click', () => setMapMode('street'));
+  els.clearMapLocBtn.addEventListener('click', clearTerritoryHub);
+
   els.openFiltersBtn.addEventListener('click', () => els.filtersDialog.showModal());
+  els.footerFiltersBtn.addEventListener('click', () => els.filtersDialog.showModal());
   els.closeFiltersBtn.addEventListener('click', () => els.filtersDialog.close());
   els.applyFiltersBtn.addEventListener('click', () => {
     els.filtersDialog.close();
     applyFiltersAndRender();
   });
 
-  // Backdrop click close for dialogs
   for (const dlg of [els.filtersDialog, els.detailDialog, els.statusDialog]) {
     dlg.addEventListener('click', (e) => {
       if (e.target === dlg) dlg.close();
     });
   }
 
-  // Category tabs
+  // Category ribbon
   els.categoryScroll.addEventListener('click', (e) => {
-    const tab = e.target.closest('.cat-tab');
-    if (!tab) return;
-    applyCategoryPreset(tab.getAttribute('data-cat') || 'all');
+    const chip = e.target.closest('.ribbon-chip');
+    if (!chip) return;
+    applyCategoryPreset(chip.getAttribute('data-cat') || 'all');
   });
 
-  els.catScrollNextBtn.addEventListener('click', () => {
-    els.categoryScroll.scrollBy({ left: 260, behavior: 'smooth' });
+  // Top nav & footer shortcut links
+  document.querySelectorAll('[data-nav-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyCategoryPreset(btn.getAttribute('data-nav-cat') || 'all');
+      document.getElementById('homesSection')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  document.querySelectorAll('[data-nav-action="nobroker"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      els.noBrokerOnly.checked = !els.noBrokerOnly.checked;
+      applyFiltersAndRender();
+      document.getElementById('homesSection')?.scrollIntoView({ behavior: 'smooth' });
+    });
   });
 
   for (const el of [els.zone, els.locality, els.minRent, els.maxRent, els.source, els.sort, els.noBrokerOnly, els.hideSeeking, els.hideScams, els.savedOnly]) {
@@ -677,8 +851,8 @@ function bindEvents() {
 
   els.resetBtn.addEventListener('click', resetAllFilters);
   els.quickResetBtn.addEventListener('click', resetAllFilters);
+  els.footerResetBtn.addEventListener('click', resetAllFilters);
 
-  // Card clicks, inline photo carousel, save hearts, load more
   els.grid.addEventListener('click', (e) => {
     const loadMore = e.target.closest('#loadMoreBtn');
     if (loadMore) {
@@ -733,27 +907,13 @@ function bindEvents() {
     }
   });
 
-  els.mapExpandBtn.addEventListener('click', () => {
-    state.mapExpanded = !state.mapExpanded;
-    els.splitWorkspace.classList.toggle('map-expanded', state.mapExpanded);
-    setTimeout(() => state.map?.invalidateSize(), 220);
-  });
-
   els.zoomInBtn.addEventListener('click', () => state.map?.zoomIn());
   els.zoomOutBtn.addEventListener('click', () => state.map?.zoomOut());
 
   els.openStatusBtn.addEventListener('click', () => els.statusDialog.showModal());
+  els.navSourcesBtn.addEventListener('click', () => els.statusDialog.showModal());
+  els.footerSourcesBtn.addEventListener('click', () => els.statusDialog.showModal());
   els.closeStatusBtn.addEventListener('click', () => els.statusDialog.close());
-
-  els.mobileViewFab.addEventListener('click', () => {
-    state.mobileMapOpen = !state.mobileMapOpen;
-    els.mapColumn.classList.toggle('mobile-active', state.mobileMapOpen);
-    els.listColumn.classList.toggle('mobile-hidden', state.mobileMapOpen);
-    els.mobileViewFabText.textContent = state.mobileMapOpen ? 'Show list' : 'Show map';
-    if (state.mobileMapOpen) {
-      setTimeout(() => state.map?.invalidateSize(), 60);
-    }
-  });
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -808,13 +968,15 @@ function formatRelativeTime(iso) {
 }
 
 function heartSvg(filled) {
-  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+  return `<svg width="15" height="15" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
 }
 
 function fallbackSvg(item) {
   return `
-    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#b83b0e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-5h6v5"/>
+    <svg width="46" height="40" viewBox="0 0 46 40" fill="none">
+      <path d="M8 35 V18 L23 7 L38 18 V35 Z" fill="#fcfaf4" stroke="#2c2823" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M4 19 L23 5 L42 19" stroke="#b84a1c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="19" y="23" width="8" height="12" rx="1.5" fill="#6b8164" stroke="#2c2823" stroke-width="1.4"/>
     </svg>
     <span class="thumb-fallback-label">${escapeHtml(item.propertyType || 'Bengaluru Home')}</span>
   `;

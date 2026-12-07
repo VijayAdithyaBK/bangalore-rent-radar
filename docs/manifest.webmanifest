@@ -1,13 +1,13 @@
 {
   "name": "Bangalore Rent Radar",
   "short_name": "RentRadar BLR",
-  "description": "Multi-source Bengaluru rental & flatmate aggregator with interactive neighborhood map.",
+  "description": "Illustrated Bengaluru rental & flatmate territory map and free multi-source aggregator.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#fdfaf7",
-  "theme_color": "#b83b0e",
+  "background_color": "#f6f4ed",
+  "theme_color": "#6e876c",
   "icons": [
     {
       "src": "./icons/icon-192.png",
