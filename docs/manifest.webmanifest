@@ -1,13 +1,13 @@
 {
   "name": "Bangalore Rent Radar",
   "short_name": "RentRadar BLR",
-  "description": "Illustrated Bengaluru rental & flatmate territory map and free multi-source aggregator.",
+  "description": "Cartographic Bengaluru rental & flatmate field-guide map powered by free public sources.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f6f4ed",
-  "theme_color": "#6e876c",
+  "background_color": "#dce6d4",
+  "theme_color": "#4f6c4e",
   "icons": [
     {
       "src": "./icons/icon-192.png",
