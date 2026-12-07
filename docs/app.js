@@ -58,15 +58,26 @@ const els = {
   furnishingPillBtn: document.getElementById('furnishingPillBtn'),
   furnishingPillLabel: document.getElementById('furnishingPillLabel'),
   morePillBtn: document.getElementById('morePillBtn'),
+  installAppBtn: document.getElementById('installAppBtn'),
+  sheetBackdrop: document.getElementById('sheetBackdrop'),
 };
+
+let deferredInstallPrompt = null;
 
 async function init() {
   els.savedCount.textContent = String(state.savedIds.size);
+  registerServiceWorker();
   initMap();
   bindEvents();
   await loadData();
   populateLocalityDropdown();
   applyFiltersAndRender();
+}
+
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 }
 
 async function loadData() {
@@ -459,12 +470,35 @@ function bindEvents() {
       const pop = document.getElementById(targetId);
       const wasHidden = pop.classList.contains('hidden');
       closeAllPopovers();
-      if (wasHidden) pop.classList.remove('hidden');
+      if (wasHidden) {
+        pop.classList.remove('hidden');
+        els.sheetBackdrop?.classList.remove('hidden');
+      }
     });
   });
 
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.pill-wrap')) closeAllPopovers();
+  });
+  els.sheetBackdrop?.addEventListener('click', closeAllPopovers);
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    els.installAppBtn?.classList.remove('hidden');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    els.installAppBtn?.classList.add('hidden');
+  });
+
+  els.installAppBtn?.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    els.installAppBtn.classList.add('hidden');
   });
 
   document.querySelectorAll('#typeOptions .pop-chip').forEach((chip) => {
@@ -585,6 +619,7 @@ function toggleSave(id) {
 
 function closeAllPopovers() {
   document.querySelectorAll('.popover').forEach((p) => p.classList.add('hidden'));
+  els.sheetBackdrop?.classList.add('hidden');
 }
 
 function seededOffset(id, axis) {

@@ -1,14 +1,20 @@
 # Bangalore Rent Radar
 
-A GitHub-hosted rental property aggregator **strictly scoped to Bengaluru (Bangalore)**. It collects rental and flatmate listings across multiple sources, filters out non-Bangalore posts and common scam patterns, deduplicates cross-posted listings, and publishes an auto-updating search & map website on **GitHub Pages**.
+**Live Website & Installable PWA:** https://vijayadithyabk.github.io/bangalore-rent-radar/
+
+A GitHub-hosted rental property aggregator **strictly scoped to Bengaluru (Bangalore)**. It collects rental and flatmate listings across multiple sources, filters out non-Bangalore posts and common scam patterns, deduplicates cross-posted listings, and publishes an auto-updating, mobile-optimized Progressive Web App (PWA) on **GitHub Pages**.
+
+- **Installable PWA**: Works offline with cached listings/shell via `sw.js` and can be added to your home screen on Android, iOS, or desktop browsers.
+- **Mobile-optimized UI**: Swipeable filter pills, native-style bottom-sheet filter drawers, full-screen map toggle, and responsive listing cards.
 
 ## Supported Sources
 
 | Source | Method | Automated in GitHub Actions | Notes |
 |---|---|---|---|
-| **Reddit** (`r/bangalorerentals`, `r/BangaloreNoBroker`, `r/FlatmatesBangalore`, `r/bangalore`) | Public JSON feed | Yes | Parses rent, deposit, BHK, flatmate & locality from post text |
+| **Reddit** (`r/bangalorerentals`, `r/BangaloreNoBroker`, `r/FlatmatesBangalore`, `r/bangalore`) | OAuth / `old.reddit.com` / Arctic Shift fallback | Yes | Parses rent, deposit, `sqft`, BHK, flatmate & locality from post text |
 | **NoBroker** | Public Bengaluru rent API | Yes (rate-limit aware) | Extracts rent, deposit, furnishing, society, lat/lng, photos |
-| **MagicBricks, 99acres, Housing.com** | SSR / JSON-LD / `__NEXT_DATA__` | Best-effort (WAF dependent) | Gracefully reports `blocked` if datacenter IP hits WAF; local fallback available |
+| **MagicBricks, 99acres, SquareYards, Housing.com** | SSR / JSON-LD / HTML cards | Best-effort (WAF dependent) | Gracefully reports `blocked` if datacenter IP hits WAF; local fallback available |
+| **FlatMate.in** | Bengaluru `__NEXT_DATA__` SSR | Yes | Extracts flatmate/roommate posts & gender preference |
 | **OLX** | Bengaluru rent search API | Best-effort (WAF dependent) | Falls back cleanly if blocked by anti-bot WAF |
 | **Facebook Marketplace & Facebook Groups** | Optional `APIFY_TOKEN` secret or local Playwright / JSON import | With `APIFY_TOKEN` | Meta requires login; see **Gated Social Sources** below |
 | **Instagram Groups / Pages** | Optional `APIFY_TOKEN` secret or local Playwright / JSON import | With `APIFY_TOKEN` | Uses hashtags like `#bangalorerentals`, `#flatsinbangalore` |
