@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blr-rent-radar-v5';
+const CACHE_NAME = 'blr-rent-radar-v6';
 const SHELL_ASSETS = [
   './',
   './index.html',

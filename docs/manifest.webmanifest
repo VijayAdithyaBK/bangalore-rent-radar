@@ -1,13 +1,13 @@
 {
-  "name": "Bangalore Rent Radar",
-  "short_name": "RentRadar BLR",
-  "description": "Cartographic Bengaluru rental & flatmate field-guide map powered by free public sources.",
+  "name": "ಮನೆ ಬೇಕಾಗಿದೆ — Bengaluru Rental Map",
+  "short_name": "ಮನೆ ಬೇಕಾಗಿದೆ",
+  "description": "Bengaluru-only rental and flatmate map powered by free public sources.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#dce6d4",
-  "theme_color": "#4f6c4e",
+  "background_color": "#f7f4ee",
+  "theme_color": "#b84a1c",
   "icons": [
     {
       "src": "./icons/icon-192.png",

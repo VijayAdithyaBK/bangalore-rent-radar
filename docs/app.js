@@ -96,7 +96,7 @@ async function loadData() {
       if (payload.updatedAt) {
         const rel = formatRelativeTime(payload.updatedAt);
         els.lastUpdatedLabel.textContent = `Updated ${rel}`;
-        els.dialogUpdatedText.textContent = `Last synced ${new Date(payload.updatedAt).toLocaleString()} (auto-updates every 4h)`;
+        els.dialogUpdatedText.textContent = `Last synced ${new Date(payload.updatedAt).toLocaleString()}`;
       }
     }
     if (statusRes.ok) {
@@ -104,7 +104,7 @@ async function loadData() {
       renderStatusDialog();
     }
   } catch (err) {
-    els.resultsCount.textContent = `Error: ${err.message}`;
+    els.resultsCount.textContent = `Load error: ${err.message}`;
   }
 }
 
@@ -241,7 +241,6 @@ function applyFiltersAndRender(resetLimit = true) {
   els.resultsCount.textContent = countText;
   els.drawerCountLabel.textContent = countText;
 
-  // Ensure a specimen listing is selected for the bottom-left card
   const stillVisible = state.selectedId ? state.filtered.find((x) => x.id === state.selectedId) : null;
   if (stillVisible) {
     renderSpecimenCard(stillVisible);
@@ -275,7 +274,7 @@ function syncHudBadges() {
   els.activeFiltersBadge.classList.toggle('hidden', activeCount === 0);
   els.savedQuickBtn.classList.toggle('active', els.savedOnly.checked);
   els.searchClearBtn.classList.toggle('hidden', !els.search.value.trim());
-  els.applyFiltersBtn.textContent = `Apply (${state.filtered.length.toLocaleString('en-IN')})`;
+  els.applyFiltersBtn.textContent = `Show ${state.filtered.length.toLocaleString('en-IN')} homes`;
 }
 
 function renderMapMarkers() {
@@ -287,7 +286,6 @@ function renderMapMarkers() {
   const selectedItem = state.filtered.find((x) => x.id === state.selectedId && x.lat && x.lng);
 
   if (zoom <= 12) {
-    // Cluster by locality (matches reference cluster count pills like * 28, * 18)
     const buckets = new Map();
     for (const item of state.filtered) {
       if (!item.lat || !item.lng) continue;
@@ -301,45 +299,35 @@ function renderMapMarkers() {
       b.sumLng += item.lng;
     }
 
-    const glyphClasses = ['glyph-sage', 'glyph-terracotta', 'glyph-sky', 'glyph-amber'];
-    let idx = 0;
     for (const bucket of buckets.values()) {
       const lat = bucket.sumLat / bucket.items.length;
       const lng = bucket.sumLng / bucket.items.length;
-      const glyphCls = glyphClasses[idx % glyphClasses.length];
-      idx++;
 
       const icon = window.L.divIcon({
         className: 'atlas-pin-wrap',
-        html: `<div class="atlas-cluster-pill" title="${escapeHtml(bucket.key)}"><span class="pin-glyph ${glyphCls}">✳</span><span>${bucket.items.length}</span></div>`,
+        html: `<div class="atlas-cluster-pill" title="${escapeHtml(bucket.key)}"><span class="pin-icon">${homePinSvg()}</span><span>${bucket.items.length}</span></div>`,
         iconSize: null,
         iconAnchor: [24, 14],
       });
 
-      const marker = window.L.marker([lat, lng], { icon })
+      window.L.marker([lat, lng], { icon })
         .on('click', () => {
           const topItem = bucket.items[0];
           if (topItem) selectListing(topItem.id, false);
           state.map.setView([lat, lng], Math.max(14, zoom + 2), { animate: true });
         })
         .addTo(state.markerLayer);
-      void marker;
     }
   } else {
-    // Individual listing pins at street zoom
-    const glyphClasses = ['glyph-sage', 'glyph-terracotta', 'glyph-sky', 'glyph-amber'];
-    let idx = 0;
     for (const item of state.filtered.slice(0, 220)) {
       if (!item.lat || !item.lng || item.id === state.selectedId) continue;
       const jitterLat = item.lat + seededOffset(item.id, 1);
       const jitterLng = item.lng + seededOffset(item.id, 2);
-      const glyphCls = glyphClasses[idx % glyphClasses.length];
-      idx++;
       const label = item.rent ? `₹${shortK(item.rent)}` : item.locality;
 
       const icon = window.L.divIcon({
         className: 'atlas-pin-wrap',
-        html: `<div class="atlas-cluster-pill"><span class="pin-glyph ${glyphCls}">✳</span><span>${escapeHtml(label)}</span></div>`,
+        html: `<div class="atlas-cluster-pill"><span class="pin-icon">${homePinSvg()}</span><span>${escapeHtml(label)}</span></div>`,
         iconSize: null,
         iconAnchor: [26, 14],
       });
@@ -352,15 +340,14 @@ function renderMapMarkers() {
     }
   }
 
-  // Always render the bright yellow starburst pin for the selected specimen!
   if (selectedItem) {
     const sLat = selectedItem.lat + seededOffset(selectedItem.id, 1);
     const sLng = selectedItem.lng + seededOffset(selectedItem.id, 2);
     const activeIcon = window.L.divIcon({
       className: 'atlas-pin-wrap',
       html: `<div class="atlas-active-starburst" aria-label="Selected home">${starburstSvg()}</div>`,
-      iconSize: [44, 44],
-      iconAnchor: [22, 22],
+      iconSize: [40, 40],
+      iconAnchor: [20, 20],
     });
     const activeMarker = window.L.marker([sLat, sLng], { icon: activeIcon, zIndexOffset: 1000 })
       .on('click', () => openDetailModal(selectedItem.id))
@@ -398,7 +385,7 @@ function renderSpecimenCard(item) {
 
   const isSaved = state.savedIds.has(item.id);
   const imgUrl = item.images && item.images[0] ? item.images[0] : '';
-  const rentText = item.rent ? `₹${item.rent.toLocaleString('en-IN')}/mo` : 'Rent on req';
+  const rentText = item.rent ? `₹${item.rent.toLocaleString('en-IN')}/mo` : 'Price on request';
 
   const summaryBits = [
     item.description && item.description !== item.title ? item.description : '',
@@ -410,12 +397,12 @@ function renderSpecimenCard(item) {
     .join(' · ');
 
   const tags = [
-    { text: rentText, cls: 'tag-tan' },
-    item.propertyType && item.propertyType !== 'Other' ? { text: item.propertyType, cls: 'tag-sage' } : null,
-    item.locality ? { text: item.locality, cls: 'tag-sky' } : null,
+    { text: rentText, accent: true },
+    item.propertyType && item.propertyType !== 'Other' ? { text: item.propertyType } : null,
+    item.locality ? { text: item.locality } : null,
     item.brokerage === 'No Brokerage / Owner'
-      ? { text: 'no brokerage', cls: 'tag-amber' }
-      : { text: item.sourceLabel || item.source, cls: 'tag-amber' },
+      ? { text: 'No brokerage' }
+      : { text: item.sourceLabel || item.source },
   ].filter(Boolean);
 
   els.specimenCard.innerHTML = `
@@ -430,19 +417,19 @@ function renderSpecimenCard(item) {
         ${heartSvg(isSaved)}
       </button>
       <div class="specimen-step-row">
-        <button type="button" class="specimen-step-btn" id="prevSpecimenBtn" aria-label="Previous home">‹</button>
-        <button type="button" class="specimen-step-btn" id="nextSpecimenBtn" aria-label="Next home">›</button>
+        <button type="button" class="specimen-step-btn" id="prevSpecimenBtn" aria-label="Previous home">${chevronSvg('left')}</button>
+        <button type="button" class="specimen-step-btn" id="nextSpecimenBtn" aria-label="Next home">${chevronSvg('right')}</button>
       </div>
     </div>
 
     <div class="specimen-body">
       <div class="specimen-title-row">
         <h2 class="specimen-title">${escapeHtml(item.title)}</h2>
-        <button type="button" class="specimen-close-btn" id="hideSpecimenBtn" aria-label="Hide card">✕</button>
+        <button type="button" class="specimen-close-btn" id="hideSpecimenBtn" aria-label="Hide card">${closeSvg()}</button>
       </div>
       <p class="specimen-mono-notes">${escapeHtml(summaryBits)}</p>
       <div class="specimen-tags">
-        ${tags.map((t) => `<span class="mono-tag ${t.cls}">${escapeHtml(t.text)}</span>`).join('')}
+        ${tags.map((t) => `<span class="mono-tag ${t.accent ? 'mono-tag-accent' : ''}">${escapeHtml(t.text)}</span>`).join('')}
       </div>
     </div>
   `;
@@ -452,7 +439,7 @@ function renderSpecimenCard(item) {
 function renderDrawerCards() {
   if (!els.grid) return;
   if (state.filtered.length === 0) {
-    els.grid.innerHTML = `<div class="empty-state">No Bengaluru homes match these filters. Try adjusting the legend or filters.</div>`;
+    els.grid.innerHTML = `<div class="empty-state">No Bengaluru homes match these filters</div>`;
     return;
   }
 
@@ -461,9 +448,9 @@ function renderDrawerCards() {
     .map((item) => {
       const imgUrl = item.images && item.images[0] ? item.images[0] : '';
       const isSelected = state.selectedId === item.id;
-      const rentText = item.rent ? `₹${item.rent.toLocaleString('en-IN')}/mo` : 'Rent on req';
+      const rentText = item.rent ? `₹${item.rent.toLocaleString('en-IN')}/mo` : 'Price on request';
       return `
-        <article class="index-row-card ${isSelected ? 'selected' : ''}" data-card-id="${escapeHtml(item.id)}">
+        <article class="index-row-card ${isSelected ? 'selected' : ''}" data-card-id="${escapeHtml(item.id)}" tabindex="0">
           <div class="index-thumb">
             ${
               imgUrl
@@ -486,7 +473,7 @@ function renderDrawerCards() {
 
   const loadMoreHtml =
     state.filtered.length > state.visibleLimit
-      ? `<button type="button" class="load-more-btn" id="loadMoreBtn">Load more (${state.filtered.length - state.visibleLimit} left)</button>`
+      ? `<button type="button" class="load-more-btn" id="loadMoreBtn">Load ${state.filtered.length - state.visibleLimit} more</button>`
       : '';
 
   els.grid.innerHTML = rowsHtml + loadMoreHtml;
@@ -505,7 +492,7 @@ function openDetailModal(id) {
   const isSaved = state.savedIds.has(item.id);
   const images = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
   const hasScam = Array.isArray(item.scamFlags) && item.scamFlags.length > 0;
-  const rentText = item.rent ? `₹${item.rent.toLocaleString('en-IN')} / month` : 'Rent on request';
+  const rentText = item.rent ? `₹${item.rent.toLocaleString('en-IN')} / month` : 'Price on request';
   const depositText = item.deposit ? `₹${item.deposit.toLocaleString('en-IN')}` : 'Not specified';
 
   els.detailDialogContent.innerHTML = `
@@ -515,7 +502,7 @@ function openDetailModal(id) {
           <h3>${escapeHtml(item.title)}</h3>
           <p class="dialog-sub">Bengaluru · ${escapeHtml(item.locality)} (${escapeHtml(item.zone || 'Bengaluru')}) · ${escapeHtml(item.sourceLabel || item.source)}</p>
         </div>
-        <button type="button" class="dialog-close-btn" id="closeDetailBtn" aria-label="Close">✕</button>
+        <button type="button" class="dialog-close-btn" id="closeDetailBtn" aria-label="Close">${closeSvg()}</button>
       </div>
 
       ${
@@ -529,12 +516,12 @@ function openDetailModal(id) {
 
       ${
         hasScam
-          ? `<div class="detail-scam-box"><strong>Heads up — flagged pattern:</strong> ${escapeHtml(item.scamFlags.join(' · '))}</div>`
+          ? `<div class="detail-scam-box">Flagged pattern: ${escapeHtml(item.scamFlags.join(' · '))}</div>`
           : ''
       }
 
       <div class="detail-specs-grid">
-        <div class="detail-spec-box"><span class="detail-spec-k">Monthly Rent</span><span class="detail-spec-v">${escapeHtml(rentText)}</span></div>
+        <div class="detail-spec-box"><span class="detail-spec-k">Monthly rent</span><span class="detail-spec-v">${escapeHtml(rentText)}</span></div>
         <div class="detail-spec-box"><span class="detail-spec-k">Deposit</span><span class="detail-spec-v">${escapeHtml(depositText)}</span></div>
         <div class="detail-spec-box"><span class="detail-spec-k">Type</span><span class="detail-spec-v">${escapeHtml(item.propertyType || 'Rental')}</span></div>
         <div class="detail-spec-box"><span class="detail-spec-k">Furnishing</span><span class="detail-spec-v">${escapeHtml(item.furnishing || 'Unspecified')}</span></div>
@@ -545,12 +532,13 @@ function openDetailModal(id) {
       <p class="detail-description">${escapeHtml(item.description || item.address || 'No additional description provided.')}</p>
 
       <div class="detail-footer">
-        <button type="button" class="pop-chip" id="detailSaveBtn">
-          ${isSaved ? '♥ Saved to Shortlist' : '♡ Save to Shortlist'}
+        <button type="button" class="pop-chip ${isSaved ? 'active' : ''}" id="detailSaveBtn">
+          ${heartSvg(isSaved)}
+          <span>${isSaved ? 'Saved to shortlist' : 'Save to shortlist'}</span>
         </button>
         ${
           item.url
-            ? `<a class="atlas-primary-btn" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open Original Listing ↗</a>`
+            ? `<a class="atlas-primary-btn" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open original listing</a>`
             : ''
         }
       </div>
@@ -567,20 +555,20 @@ function openDetailModal(id) {
 
 function renderStatusDialog() {
   if (!state.status || !Array.isArray(state.status.collectors)) {
-    els.statusBody.innerHTML = '<p>No collector report available yet.</p>';
+    els.statusBody.innerHTML = '<p>No collector report available yet</p>';
     return;
   }
 
   const okCount = state.status.collectors.filter((c) => c.status === 'ok').length;
-  els.healthDot.style.background = okCount > 0 ? '#3d8b4d' : '#d97706';
+  els.healthDot.style.background = okCount > 0 ? '#16a34a' : '#d97706';
 
   els.statusBody.innerHTML = state.status.collectors
     .map((c) => {
       const cls = c.status === 'ok' ? 'status-ok' : c.status === 'skipped' ? 'status-warn' : 'status-bad';
       return `
         <div class="status-row">
-          <strong>${escapeHtml(c.label)}</strong>
-          <span class="status-pill ${cls}">${escapeHtml(c.status.toUpperCase())}</span>
+          <span>${escapeHtml(c.label)}</span>
+          <span class="status-pill ${cls}">${escapeHtml(c.status)}</span>
           <span>${c.accepted} / ${c.fetchedRaw}</span>
           <span>${escapeHtml(c.message || '')}</span>
         </div>
@@ -739,6 +727,16 @@ function bindEvents() {
     }
   });
 
+  els.grid.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const card = e.target.closest('[data-card-id]');
+      if (card) {
+        e.preventDefault();
+        selectListing(card.getAttribute('data-card-id'), true);
+      }
+    }
+  });
+
   els.zoomInBtn.addEventListener('click', () => state.map?.zoomIn());
   els.zoomOutBtn.addEventListener('click', () => state.map?.zoomOut());
 
@@ -799,19 +797,32 @@ function formatRelativeTime(iso) {
 }
 
 function heartSvg(filled) {
-  return `<svg width="14" height="14" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+}
+
+function homePinSvg() {
+  return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>`;
 }
 
 function starburstSvg() {
-  return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/><line x1="18.4" y1="5.6" x2="5.6" y2="18.4"/></svg>`;
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-5h6v5"/></svg>`;
+}
+
+function chevronSvg(dir) {
+  const d = dir === 'left' ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6';
+  return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+}
+
+function closeSvg() {
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
 }
 
 function fallbackSvg(item) {
   return `
-    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#4f6c4e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-5h6v5"/>
     </svg>
-    <span>${escapeHtml(item.propertyType || 'BLR Home')}</span>
+    <span>${escapeHtml(item.propertyType || 'Bengaluru')}</span>
   `;
 }
 

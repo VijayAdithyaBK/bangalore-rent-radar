@@ -3,32 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#4f6c4e" />
-  <meta name="description" content="Cartographic Bengaluru rental &amp; flatmate field-guide map powered by 100% free public sources." />
+  <meta name="theme-color" content="#b84a1c" />
+  <meta name="description" content="Bengaluru-only rental and flatmate map powered by free public sources." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="RentRadar BLR" />
+  <meta name="apple-mobile-web-app-title" content="ಮನೆ ಬೇಕಾಗಿದೆ" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>RentRadar BLR — Bengaluru Cartographic Field Guide</title>
+  <title>ಮನೆ ಬೇಕಾಗಿದೆ — Bengaluru Rental Map</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Kannada:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="atlas-viewport">
-    <!-- Full-Viewport Interactive Cartographic Map -->
+    <!-- Full-Viewport Cartographic Map -->
     <div id="map" aria-label="Bengaluru rental map"></div>
     <div class="map-grid-overlay" aria-hidden="true"></div>
 
-    <!-- Top-Left Floating HUD: Search Circle + 4-Button Segmented Pill -->
+    <!-- Top-Left Floating HUD -->
     <div class="hud-top-left">
       <div class="hud-search-group">
-        <button type="button" class="hud-circle-btn" id="searchToggleBtn" aria-label="Search Bengaluru rentals" title="Search locality, BHK, society">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="hud-icon-btn" id="searchToggleBtn" aria-label="Search rentals" title="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
           </svg>
         </button>
@@ -37,141 +37,157 @@
           <input
             type="search"
             id="searchInput"
-            placeholder="Locality, 2BHK, society..."
+            placeholder="Search locality or BHK"
             aria-label="Search Bengaluru rentals"
           />
-          <button type="button" class="hud-search-clear hidden" id="searchClearBtn" aria-label="Clear search">✕</button>
+          <button type="button" class="hud-search-clear hidden" id="searchClearBtn" aria-label="Clear search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+            </svg>
+          </button>
         </form>
       </div>
 
-      <div class="hud-mode-pill" role="toolbar" aria-label="View & filter controls">
-        <button type="button" class="hud-seg-btn active" id="modeMapBtn" title="Map Atlas View" aria-label="Map Atlas View">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+      <div class="hud-mode-bar" role="toolbar" aria-label="View and filter controls">
+        <button type="button" class="hud-seg-btn active" id="modeMapBtn" title="Map view" aria-label="Map view">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" y1="3" x2="9" y2="18" /><line x1="15" y1="6" x2="15" y2="21" />
           </svg>
         </button>
 
-        <button type="button" class="hud-seg-btn" id="modeListBtn" title="Field Index List" aria-label="Field Index List">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        <button type="button" class="hud-seg-btn" id="modeListBtn" title="Listing index" aria-label="Listing index">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" />
           </svg>
         </button>
 
-        <button type="button" class="hud-seg-btn" id="openFiltersBtn" title="All Filters" aria-label="Open Filters">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 10v10"/>
+        <button type="button" class="hud-seg-btn" id="openFiltersBtn" title="Filters" aria-label="Filters">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="2" y1="14" x2="6" y2="14" /><line x1="10" y1="8" x2="14" y2="8" /><line x1="18" y1="16" x2="22" y2="16" />
           </svg>
-          <span class="seg-dot hidden" id="activeFiltersBadge">0</span>
+          <span class="seg-count hidden" id="activeFiltersBadge">0</span>
         </button>
 
-        <button type="button" class="hud-seg-btn" id="savedQuickBtn" title="Saved Shortlist" aria-label="Toggle Saved Shortlist">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+        <button type="button" class="hud-seg-btn" id="savedQuickBtn" title="Saved homes" aria-label="Saved homes">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
           </svg>
           <span class="seg-count" id="savedCount">0</span>
         </button>
       </div>
 
-      <button type="button" class="hud-brand-pill" id="openStatusBtn" title="Source health &amp; sync info">
+      <button type="button" class="hud-brand-pill" id="openStatusBtn" title="Source status">
         <span class="health-dot" id="healthDot"></span>
-        <span>BLR · <strong id="resultsCount">...</strong></span>
+        <span class="brand-kn" lang="kn">ಮನೆ ಬೇಕಾಗಿದೆ</span>
+        <span class="brand-sep" aria-hidden="true">·</span>
+        <span class="brand-count" id="resultsCount">0 homes</span>
       </button>
     </div>
 
-    <!-- Top-Right Floating HUD: Horizontal - / + Zoom Pill + Interactive Legend Card -->
+    <!-- Top-Right Floating HUD -->
     <div class="hud-top-right">
-      <div class="hud-zoom-pill">
-        <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Zoom out">−</button>
+      <div class="hud-zoom-bar">
+        <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Zoom out">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12" /></svg>
+        </button>
         <span class="zoom-sep" aria-hidden="true"></span>
-        <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
+        <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Zoom in">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+        </button>
       </div>
 
-      <aside class="hud-legend-card" aria-label="Map categories legend">
+      <aside class="hud-legend-card" aria-label="Quick category filters">
         <button type="button" class="legend-item" data-legend="1bhk">
-          <span class="legend-dot dot-terracotta"></span><span>1 BHK</span>
+          <span class="legend-dot"></span><span>1 BHK</span>
         </button>
         <button type="button" class="legend-item" data-legend="2bhk">
-          <span class="legend-dot dot-sage"></span><span>2 BHK</span>
+          <span class="legend-dot"></span><span>2 BHK</span>
         </button>
         <button type="button" class="legend-item" data-legend="3bhk">
-          <span class="legend-dot dot-amber"></span><span>3+ BHK</span>
+          <span class="legend-dot"></span><span>3+ BHK</span>
         </button>
         <button type="button" class="legend-item" data-legend="flatmate">
-          <span class="legend-dot dot-sky"></span><span>Flatmate / PG</span>
+          <span class="legend-dot"></span><span>Flatmate / PG</span>
         </button>
         <button type="button" class="legend-item" data-legend="nobroker">
-          <span class="legend-dot dot-moss"></span><span>No Brokerage</span>
+          <span class="legend-dot"></span><span>No brokerage</span>
         </button>
         <button type="button" class="legend-item" data-legend="budget25">
-          <span class="legend-dot dot-plum"></span><span>Under ₹25k</span>
+          <span class="legend-dot"></span><span>Under ₹25k</span>
         </button>
 
         <label class="legend-move-toggle">
           <input type="checkbox" id="searchAsMoveMap" />
-          <span>Map bounds</span>
+          <span>Search visible area</span>
         </label>
       </aside>
     </div>
 
-    <!-- Floating Field Index List Drawer (toggled via Book icon) -->
+    <!-- Left Listing Index Drawer -->
     <aside class="field-index-drawer hidden" id="listDrawer" aria-label="Bengaluru rental list">
       <div class="drawer-head">
         <div>
-          <h2 class="drawer-title">Bengaluru Field Index</h2>
+          <h2 class="drawer-title">Bengaluru Homes</h2>
           <p class="drawer-sub" id="drawerCountLabel">0 homes</p>
         </div>
         <div class="drawer-head-actions">
           <select id="sortSelect" class="drawer-sort" aria-label="Sort listings">
             <option value="newest">Newest</option>
-            <option value="rent-asc">Rent ↑</option>
-            <option value="rent-desc">Rent ↓</option>
+            <option value="rent-asc">Rent: Low to high</option>
+            <option value="rent-desc">Rent: High to low</option>
           </select>
-          <button type="button" class="drawer-close-btn" id="closeListDrawerBtn" aria-label="Close list">✕</button>
+          <button type="button" class="drawer-close-btn" id="closeListDrawerBtn" aria-label="Close list">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+          </button>
         </div>
       </div>
       <div class="drawer-cards" id="listingsGrid"></div>
     </aside>
 
-    <!-- Bottom-Left Floating Specimen / Listing Card -->
+    <!-- Bottom-Left Featured Home Card -->
     <article class="specimen-card hidden" id="specimenCard" aria-live="polite"></article>
 
-    <!-- Bottom-Right Floating "Read more ->" & Sync Pill -->
+    <!-- Bottom-Right Actions -->
     <div class="hud-bottom-right">
-      <button type="button" class="hud-sync-pill hidden" id="installAppBtn">Install App</button>
+      <button type="button" class="hud-sync-pill hidden" id="installAppBtn">Install</button>
       <button type="button" class="hud-sync-pill" id="lastUpdatedBadge">
         <span id="lastUpdatedLabel">Synced</span>
       </button>
-      <button type="button" class="read-more-pill" id="readMoreBtn">
+      <button type="button" class="read-more-btn" id="readMoreBtn">
         <span>Read more</span>
-        <span aria-hidden="true">→</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+        </svg>
       </button>
     </div>
   </div>
 
-  <!-- Filters Modal Dialog -->
+  <!-- Filters Modal -->
   <dialog id="filtersDialog" class="atlas-dialog filters-dialog">
     <div class="dialog-head">
       <div>
-        <h3>Field Filters</h3>
-        <p class="dialog-sub">Filter Bengaluru rentals across all free sources</p>
+        <h3>Filters</h3>
+        <p class="dialog-sub">Bengaluru listings from free public sources</p>
       </div>
-      <button type="button" class="dialog-close-btn" id="closeFiltersBtn" aria-label="Close filters">✕</button>
+      <button type="button" class="dialog-close-btn" id="closeFiltersBtn" aria-label="Close filters">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+      </button>
     </div>
 
     <div class="filters-modal-body">
       <div class="filter-section">
-        <div class="filter-sec-title">Monthly Rent (₹)</div>
+        <div class="filter-sec-title">Monthly rent (₹)</div>
         <div class="pop-grid-2">
           <label class="input-labeled">
             <span>Minimum</span>
-            <input type="number" id="minRentInput" min="0" step="1000" placeholder="e.g. 12000" />
+            <input type="number" id="minRentInput" min="0" step="1000" placeholder="12000" />
           </label>
           <label class="input-labeled">
             <span>Maximum</span>
-            <input type="number" id="maxRentInput" min="0" step="1000" placeholder="e.g. 40000" />
+            <input type="number" id="maxRentInput" min="0" step="1000" placeholder="40000" />
           </label>
         </div>
-        <div class="popover-chips" id="budgetPresets" style="margin-top:10px;">
+        <div class="popover-chips" id="budgetPresets">
           <button type="button" class="pop-chip active" data-max-rent="">Any</button>
           <button type="button" class="pop-chip" data-max-rent="15000">≤ ₹15k</button>
           <button type="button" class="pop-chip" data-max-rent="25000">≤ ₹25k</button>
@@ -181,7 +197,7 @@
       </div>
 
       <div class="filter-section">
-        <div class="filter-sec-title">Property / Room Type</div>
+        <div class="filter-sec-title">Property type</div>
         <div class="popover-chips" id="typeOptions">
           <button type="button" class="pop-chip active" data-value="">All types</button>
           <button type="button" class="pop-chip" data-value="1 RK / Studio">1 RK / Studio</button>
@@ -196,19 +212,19 @@
       </div>
 
       <div class="filter-section">
-        <div class="filter-sec-title">Zone &amp; Locality</div>
+        <div class="filter-sec-title">Zone and locality</div>
         <div class="pop-grid-2">
           <select id="zoneSelect" class="pop-select" aria-label="Bengaluru zone">
-            <option value="">All Zones</option>
-            <option value="East">East (Whitefield, Indiranagar...)</option>
-            <option value="South-East">South-East (Koramangala, HSR, Bellandur...)</option>
-            <option value="South">South (Jayanagar, JP Nagar...)</option>
-            <option value="Central">Central (MG Rd, Richmond...)</option>
-            <option value="North">North (Hebbal, Yelahanka...)</option>
-            <option value="West">West (Malleswaram, Rajajinagar...)</option>
+            <option value="">All zones</option>
+            <option value="East">East (Whitefield, Indiranagar)</option>
+            <option value="South-East">South-East (Koramangala, HSR, Bellandur)</option>
+            <option value="South">South (Jayanagar, JP Nagar)</option>
+            <option value="Central">Central (MG Rd, Richmond)</option>
+            <option value="North">North (Hebbal, Yelahanka)</option>
+            <option value="West">West (Malleswaram, Rajajinagar)</option>
           </select>
           <select id="localitySelect" class="pop-select" aria-label="Bengaluru locality">
-            <option value="">All Localities</option>
+            <option value="">All localities</option>
           </select>
         </div>
       </div>
@@ -224,7 +240,7 @@
       </div>
 
       <div class="filter-section">
-        <div class="filter-sec-title">Platform Source &amp; Options</div>
+        <div class="filter-sec-title">Source and preferences</div>
         <select id="sourceSelect" class="pop-select" aria-label="Platform source">
           <option value="">All sources</option>
           <option value="nobroker">NoBroker</option>
@@ -244,8 +260,8 @@
         </select>
 
         <div class="pop-toggles">
-          <label class="pop-toggle"><input type="checkbox" id="noBrokerOnly" /> No Brokerage / Owner only</label>
-          <label class="pop-toggle"><input type="checkbox" id="hideSeeking" checked /> Hide "Looking for flat" posts</label>
+          <label class="pop-toggle"><input type="checkbox" id="noBrokerOnly" /> No brokerage / direct owner only</label>
+          <label class="pop-toggle"><input type="checkbox" id="hideSeeking" checked /> Hide flat-wanted posts</label>
           <label class="pop-toggle"><input type="checkbox" id="hideScams" checked /> Hide flagged scam patterns</label>
           <label class="pop-toggle"><input type="checkbox" id="savedOnly" /> Saved shortlist only</label>
         </div>
@@ -258,7 +274,7 @@
     </div>
   </dialog>
 
-  <!-- Listing Detail Sheet ("Read more ->") -->
+  <!-- Listing Detail Sheet -->
   <dialog id="detailDialog" class="atlas-dialog detail-dialog">
     <div id="detailDialogContent"></div>
   </dialog>
@@ -267,13 +283,15 @@
   <dialog id="statusDialog" class="atlas-dialog status-dialog">
     <div class="dialog-head">
       <div>
-        <h3>Collector &amp; Source Health</h3>
-        <p class="dialog-sub" id="dialogUpdatedText">Synced automatically every 4 hours via GitHub Actions</p>
+        <h3>Source Status</h3>
+        <p class="dialog-sub" id="dialogUpdatedText">Updated every 4 hours</p>
       </div>
-      <button type="button" class="dialog-close-btn" id="closeStatusBtn" aria-label="Close">✕</button>
+      <button type="button" class="dialog-close-btn" id="closeStatusBtn" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+      </button>
     </div>
     <p class="dialog-note">
-      All listings are collected using 100% free, keyless public endpoints and filtered strictly to Bengaluru. Login-gated social sources (Facebook Marketplace, Facebook Groups, Instagram) sync via free self-hosted RSS/JSON bridges in <code>config/sources.json</code> or local <code>tools/browser-extract.mjs</code> exports into <code>data/imports/</code>.
+      Listings come from free public endpoints and are filtered strictly to Bengaluru. Social groups sync via optional RSS/JSON bridges in <code>config/sources.json</code> or local exports in <code>data/imports/</code>.
     </p>
     <div id="statusBody" class="status-body"></div>
   </dialog>
