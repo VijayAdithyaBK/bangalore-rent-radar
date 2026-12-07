@@ -23,10 +23,23 @@ export async function collectRssFeeds(config = {}, deps = {}) {
     return result;
   }
 
+  return collectFeedList(feeds, {
+    source: 'rss',
+    defaultLabel: 'Community Feed',
+    fetchImpl,
+    result,
+  });
+}
+
+/**
+ * Shared free RSS/Atom/JSON feed fetcher used by RSS and social bridge collectors.
+ */
+export async function collectFeedList(feeds, { source, defaultLabel, fetchImpl, result }) {
   const errors = [];
   for (const feed of feeds) {
     const feedUrl = typeof feed === 'string' ? feed : feed.url;
-    const feedLabel = typeof feed === 'string' ? 'Community Feed' : feed.label || 'Community Feed';
+    const feedLabel = typeof feed === 'string' ? defaultLabel : feed.label || defaultLabel;
+    const feedSource = typeof feed === 'object' && feed.source ? feed.source : source;
     if (!feedUrl) continue;
 
     try {
@@ -39,7 +52,7 @@ export async function collectRssFeeds(config = {}, deps = {}) {
       for (const entry of entries) {
         result.fetchedRaw += 1;
         const normalized = normalizeListing({
-          source: 'rss',
+          source: feedSource,
           sourceLabel: feedLabel,
           externalId: entry.guid || entry.link || entry.title,
           title: entry.title,
@@ -67,7 +80,7 @@ export async function collectRssFeeds(config = {}, deps = {}) {
     result.status = 'partial';
     result.message = errors.join('; ');
   } else {
-    result.message = `Processed ${feeds.length} feeds (${result.accepted} Bengaluru listings)`;
+    result.message = `Processed ${feeds.length} feed(s) (${result.accepted} Bengaluru listings)`;
   }
 
   return result;

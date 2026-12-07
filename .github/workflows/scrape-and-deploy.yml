@@ -35,11 +35,6 @@ jobs:
           node-version: "20"
 
       - name: Run Bengaluru multi-source collectors
-        env:
-          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-          APIFY_RUN_SYNC: "false"
-          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
-          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
         run: node src/cli.js run
 
       - name: Commit updated listings if changed

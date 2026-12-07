@@ -196,6 +196,7 @@
                 <option value="facebook_marketplace">Facebook Marketplace</option>
                 <option value="facebook_groups">Facebook Groups</option>
                 <option value="instagram">Instagram</option>
+                <option value="telegram">Telegram Channels</option>
                 <option value="rss">RSS / Feeds</option>
                 <option value="local_import">Local Imports</option>
               </select>
@@ -259,7 +260,7 @@
       <button type="button" class="dialog-close-btn" id="closeStatusBtn">✕</button>
     </div>
     <p class="dialog-note">
-      All listings are filtered strictly to Bengaluru. Gated social sources (Facebook Marketplace, Facebook Groups, Instagram) sync via <code>APIFY_TOKEN</code> secret or local <code>tools/browser-extract.mjs</code> exports into <code>data/imports/</code>.
+      All listings are collected using 100% free, keyless public endpoints and filtered strictly to Bengaluru. Login-gated social sources (Facebook Marketplace, Facebook Groups, Instagram) sync via free self-hosted RSS/JSON bridges in <code>config/sources.json</code> or local <code>tools/browser-extract.mjs</code> exports into <code>data/imports/</code>.
     </p>
     <div id="statusBody" class="status-body"></div>
   </dialog>

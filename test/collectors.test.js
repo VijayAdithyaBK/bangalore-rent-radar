@@ -11,6 +11,7 @@ import { collectRssFeeds } from '../src/collectors/generic-rss.js';
 import { collectLocalImports } from '../src/collectors/local-import.js';
 import { collectSquareYards } from '../src/collectors/squareyards.js';
 import { collectFlatMate } from '../src/collectors/flatmate.js';
+import { collectTelegram } from '../src/collectors/telegram.js';
 
 function mockJsonResponse(payload, status = 200) {
   return {
@@ -144,33 +145,56 @@ describe('Multi-source collectors', () => {
     assert.equal(res.accepted, 0);
   });
 
-  it('skips Facebook and Instagram cleanly when APIFY_TOKEN is absent, and parses when provided', async () => {
-    const skippedFb = await collectFacebook({}, { env: {} });
-    const skippedIg = await collectInstagram({}, { env: {} });
+  it('skips Facebook and Instagram cleanly without paid APIs, and parses free bridge feeds when configured', async () => {
+    const skippedFb = await collectFacebook({}, {});
+    const skippedIg = await collectInstagram({}, {});
     assert.equal(skippedFb.status, 'skipped');
     assert.equal(skippedIg.status, 'skipped');
 
-    const fbWithToken = await collectFacebook(
+    const jsonFeed = JSON.stringify({
+      items: [
+        {
+          id: 'fb1',
+          title: '1BHK in Indiranagar 100ft road - Rent 26k',
+          content_text: 'Semi-furnished, no brokerage',
+          url: 'https://facebook.com/marketplace/item/1',
+        },
+      ],
+    });
+
+    const fbWithBridge = await collectFacebook(
       {
-        marketplaceSearchUrls: ['https://facebook.com/marketplace/bangalore/propertyrentals'],
-        groupUrls: [],
+        feeds: [{ label: 'FB Bridge', url: 'https://rss.local/fb', source: 'facebook_marketplace' }],
       },
-      {
-        env: { APIFY_TOKEN: 'test-token' },
-        fetchImpl: async () =>
-          mockJsonResponse([
-            {
-              id: 'fb1',
-              marketplace_listing_title: '1BHK in Indiranagar 100ft road',
-              listing_price: { amount: 26000 },
-              url: 'https://facebook.com/marketplace/item/1',
-            },
-          ]),
-      }
+      { fetchImpl: async () => mockHtmlResponse(jsonFeed) }
     );
-    assert.equal(fbWithToken.status, 'ok');
-    assert.equal(fbWithToken.accepted, 1);
-    assert.equal(fbWithToken.items[0].locality, 'Indiranagar');
+    assert.equal(fbWithBridge.status, 'ok');
+    assert.equal(fbWithBridge.accepted, 1);
+    assert.equal(fbWithBridge.items[0].source, 'facebook_marketplace');
+    assert.equal(fbWithBridge.items[0].locality, 'Indiranagar');
+  });
+
+  it('collects public Telegram channel previews without bot tokens', async () => {
+    const tgHtml = `
+      <div class="tgme_widget_message_wrap" data-post="blrflats/101">
+        <div class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn.example/flat.jpg')"></div>
+        <div class="tgme_widget_message_text">2BHK available in Koramangala 4th Block<br/>Rent 38k, zero brokerage</div>
+        <a class="tgme_widget_message_date" href="https://t.me/blrflats/101"><time datetime="2026-11-29T08:00:00+00:00">08:00</time></a>
+      </div>
+      <div class="tgme_widget_message_wrap" data-post="blrflats/102">
+        <div class="tgme_widget_message_text">1BHK in Bandra Mumbai for rent 50k</div>
+      </div>
+    `;
+    const tgRes = await collectTelegram(
+      { channels: ['blrflats'] },
+      { fetchImpl: async () => mockHtmlResponse(tgHtml), skipDelay: true }
+    );
+    assert.equal(tgRes.status, 'ok');
+    assert.equal(tgRes.accepted, 1);
+    assert.equal(tgRes.rejectedNonBangalore, 1);
+    assert.equal(tgRes.items[0].locality, 'Koramangala');
+    assert.equal(tgRes.items[0].rent, 38000);
+    assert.deepEqual(tgRes.items[0].images, ['https://cdn.example/flat.jpg']);
   });
 
   it('collects custom RSS feeds and local sample social imports', async () => {
@@ -199,9 +223,39 @@ describe('Multi-source collectors', () => {
     assert.equal(importRes.accepted, 3);
   });
 
-  it('falls back to Arctic Shift when direct Reddit returns 403', async () => {
+  it('falls back to Reddit RSS and Arctic Shift when old.reddit.com returns 403', async () => {
+    const rssXml = `
+      <feed>
+        <entry>
+          <id>rss1</id>
+          <title>1BHK in Bellandur near Ecospace, Rent 25k</title>
+          <content>Semi-furnished 700 sqft flat</content>
+          <link href="https://www.reddit.com/r/bangalorerentals/comments/rss1/" />
+          <updated>2026-11-29T05:00:00Z</updated>
+        </entry>
+      </feed>
+    `;
+    const rssRes = await collectReddit(
+      { subreddits: ['bangalorerentals'] },
+      {
+        fetchImpl: async (url) => {
+          if (url.includes('old.reddit.com')) {
+            return { ok: false, status: 403, statusText: 'Forbidden', headers: new Map() };
+          }
+          if (url.includes('.rss')) {
+            return mockHtmlResponse(rssXml);
+          }
+          return mockJsonResponse({ data: [] });
+        },
+        skipDelay: true,
+      }
+    );
+    assert.equal(rssRes.status, 'ok');
+    assert.equal(rssRes.accepted, 1);
+    assert.equal(rssRes.items[0].locality, 'Bellandur');
+
     const fetchImpl = async (url) => {
-      if (url.includes('old.reddit.com')) {
+      if (url.includes('old.reddit.com') || url.includes('.rss')) {
         return { ok: false, status: 403, statusText: 'Forbidden', headers: new Map() };
       }
       return mockJsonResponse({

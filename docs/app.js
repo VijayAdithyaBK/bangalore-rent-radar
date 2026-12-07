@@ -111,10 +111,9 @@ function initMap() {
     attributionControl: true,
   }).setView([12.9716, 77.61], 12);
 
-  window.L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd',
+  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    attribution: '&copy; OpenStreetMap contributors',
   }).addTo(state.map);
 
   state.markerLayer = window.L.layerGroup().addTo(state.map);

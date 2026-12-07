@@ -12,6 +12,7 @@ import { collectFlatMate } from '../collectors/flatmate.js';
 import { collectFacebook } from '../collectors/facebook.js';
 import { collectInstagram } from '../collectors/instagram.js';
 import { collectRssFeeds } from '../collectors/generic-rss.js';
+import { collectTelegram } from '../collectors/telegram.js';
 import { collectLocalImports } from '../collectors/local-import.js';
 
 export const COLLECTOR_REGISTRY = {
@@ -25,6 +26,7 @@ export const COLLECTOR_REGISTRY = {
   flatmate: collectFlatMate,
   facebook: collectFacebook,
   instagram: collectInstagram,
+  telegram: collectTelegram,
   rss: collectRssFeeds,
   localImport: collectLocalImports,
 };

@@ -45,27 +45,15 @@
     },
     "facebook": {
       "enabled": true,
-      "apifyActorMarketplace": "apify/facebook-marketplace-scraper",
-      "apifyActorGroups": "apify/facebook-groups-scraper",
-      "marketplaceSearchUrls": [
-        "https://www.facebook.com/marketplace/bangalore/propertyrentals"
-      ],
-      "groupUrls": [
-        "https://www.facebook.com/groups/flatsandflatmatesbangalore/",
-        "https://www.facebook.com/groups/BangaloreFlatsWithoutBroker/"
-      ],
-      "maxItemsPerTarget": 40
+      "feeds": []
     },
     "instagram": {
       "enabled": true,
-      "apifyActor": "apify/instagram-scraper",
-      "hashtags": [
-        "bangalorerentals",
-        "flatsinbangalore",
-        "flatmatesbangalore"
-      ],
-      "accounts": [],
-      "maxItems": 40
+      "feeds": []
+    },
+    "telegram": {
+      "enabled": true,
+      "channels": []
     },
     "rss": {
       "enabled": true,
