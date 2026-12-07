@@ -1,4 +1,6 @@
 const SAVED_KEY = 'blr_rent_radar_saved_v1';
+const FAV_DB_NAME = 'gudu_favorites_db';
+const FAV_STORE_NAME = 'kv';
 const PAGE_BATCH = 60;
 
 const state = {
@@ -26,7 +28,9 @@ const els = {
   modeMapBtn: document.getElementById('modeMapBtn'),
   modeListBtn: document.getElementById('modeListBtn'),
   listDrawer: document.getElementById('listDrawer'),
+  drawerHeading: document.getElementById('drawerHeading'),
   closeListDrawerBtn: document.getElementById('closeListDrawerBtn'),
+  openSyncBtn: document.getElementById('openSyncBtn'),
   drawerCountLabel: document.getElementById('drawerCountLabel'),
   openFiltersBtn: document.getElementById('openFiltersBtn'),
   closeFiltersBtn: document.getElementById('closeFiltersBtn'),
@@ -58,6 +62,16 @@ const els = {
   dialogUpdatedText: document.getElementById('dialogUpdatedText'),
   detailDialog: document.getElementById('detailDialog'),
   detailDialogContent: document.getElementById('detailDialogContent'),
+  syncDialog: document.getElementById('syncDialog'),
+  closeSyncBtn: document.getElementById('closeSyncBtn'),
+  syncFeedback: document.getElementById('syncFeedback'),
+  syncLinkInput: document.getElementById('syncLinkInput'),
+  copySyncLinkBtn: document.getElementById('copySyncLinkBtn'),
+  syncCodeInput: document.getElementById('syncCodeInput'),
+  importSyncCodeBtn: document.getElementById('importSyncCodeBtn'),
+  exportFavJsonBtn: document.getElementById('exportFavJsonBtn'),
+  importFavJsonInput: document.getElementById('importFavJsonInput'),
+  openSyncFromStatusBtn: document.getElementById('openSyncFromStatusBtn'),
   specimenCard: document.getElementById('specimenCard'),
   readMoreBtn: document.getElementById('readMoreBtn'),
   searchAsMoveMap: document.getElementById('searchAsMoveMap'),
@@ -69,6 +83,7 @@ const els = {
 let deferredInstallPrompt = null;
 
 async function init() {
+  await hydrateSavedFavorites();
   els.savedCount.textContent = String(state.savedIds.size);
   registerServiceWorker();
   initMap();
@@ -240,6 +255,9 @@ function applyFiltersAndRender(resetLimit = true) {
   const countText = `${state.filtered.length.toLocaleString('en-IN')} homes`;
   els.resultsCount.textContent = countText;
   els.drawerCountLabel.textContent = countText;
+  if (els.drawerHeading) {
+    els.drawerHeading.textContent = els.savedOnly.checked ? 'Saved Homes' : 'Homes';
+  }
 
   const stillVisible = state.selectedId ? state.filtered.find((x) => x.id === state.selectedId) : null;
   if (stillVisible) {
@@ -430,6 +448,7 @@ function renderSpecimenCard(item) {
       <p class="specimen-mono-notes">${escapeHtml(summaryBits)}</p>
       <div class="specimen-tags">
         ${tags.map((t) => `<span class="mono-tag ${t.accent ? 'mono-tag-accent' : ''}">${escapeHtml(t.text)}</span>`).join('')}
+        <span class="specimen-detail-inline">Details →</span>
       </div>
     </div>
   `;
@@ -628,7 +647,7 @@ function bindEvents() {
     applyFiltersAndRender();
   });
 
-  for (const dlg of [els.filtersDialog, els.detailDialog, els.statusDialog]) {
+  for (const dlg of [els.filtersDialog, els.detailDialog, els.statusDialog, els.syncDialog]) {
     dlg.addEventListener('click', (e) => {
       if (e.target === dlg) dlg.close();
     });
@@ -681,7 +700,68 @@ function bindEvents() {
 
   els.savedQuickBtn.addEventListener('click', () => {
     els.savedOnly.checked = !els.savedOnly.checked;
+    if (els.savedOnly.checked) {
+      setListDrawerOpen(true);
+    }
     applyFiltersAndRender();
+  });
+
+  els.openSyncBtn.addEventListener('click', () => openSyncDialog());
+  els.closeSyncBtn.addEventListener('click', () => els.syncDialog.close());
+  els.openSyncFromStatusBtn.addEventListener('click', () => {
+    els.syncDialog.close();
+    els.savedOnly.checked = true;
+    setListDrawerOpen(true);
+    applyFiltersAndRender();
+  });
+
+  els.copySyncLinkBtn.addEventListener('click', async () => {
+    const link = buildSyncUrl();
+    els.syncLinkInput.value = link;
+    try {
+      await navigator.clipboard.writeText(link);
+      els.syncFeedback.textContent = 'Sync link copied — open it on your other device';
+    } catch {
+      els.syncLinkInput.select();
+      document.execCommand('copy');
+      els.syncFeedback.textContent = 'Sync link selected — copy and open on your other device';
+    }
+  });
+
+  els.importSyncCodeBtn.addEventListener('click', () => {
+    const raw = els.syncCodeInput.value.trim();
+    const added = mergeImportedIds(parseFavIdsFromInput(raw));
+    els.syncCodeInput.value = '';
+    els.syncFeedback.textContent = added > 0
+      ? `Merged ${added} new home${added === 1 ? '' : 's'} into your saved list`
+      : 'All homes from that code are already saved';
+  });
+
+  els.exportFavJsonBtn.addEventListener('click', () => {
+    const payload = JSON.stringify({ app: 'gudu', savedIds: [...state.savedIds], exportedAt: new Date().toISOString() }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'gudu-favourites.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    els.syncFeedback.textContent = `Exported ${state.savedIds.size} saved homes`;
+  });
+
+  els.importFavJsonInput.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const ids = Array.isArray(parsed) ? parsed : Array.isArray(parsed.savedIds) ? parsed.savedIds : [];
+      const added = mergeImportedIds(ids);
+      els.syncFeedback.textContent = `Imported ${added} new home${added === 1 ? '' : 's'} from file`;
+    } catch {
+      els.syncFeedback.textContent = 'Could not read that JSON file';
+    }
+    e.target.value = '';
   });
 
   els.resetBtn.addEventListener('click', resetAllFilters);
@@ -744,6 +824,12 @@ function bindEvents() {
   els.lastUpdatedBadge.addEventListener('click', () => els.statusDialog.showModal());
   els.closeStatusBtn.addEventListener('click', () => els.statusDialog.close());
 
+  window.addEventListener('hashchange', () => {
+    if (location.hash && location.hash.includes('fav=')) {
+      mergeImportedIds(parseFavIdsFromInput(location.hash));
+    }
+  });
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
@@ -767,9 +853,115 @@ function bindEvents() {
 function toggleSave(id) {
   if (state.savedIds.has(id)) state.savedIds.delete(id);
   else state.savedIds.add(id);
-  localStorage.setItem(SAVED_KEY, JSON.stringify([...state.savedIds]));
+  persistSavedFavorites();
   els.savedCount.textContent = String(state.savedIds.size);
   applyFiltersAndRender(false);
+}
+
+function parseFavIdsFromInput(raw) {
+  if (!raw) return [];
+  const hashMatch = raw.match(/#fav=([^&\s]+)/i);
+  const token = hashMatch ? decodeURIComponent(hashMatch[1]) : raw.replace(/^gudu:/i, '');
+  return token
+    .split(/[,\s]+/)
+    .map((s) => s.trim())
+    .filter((s) => /^[a-z0-9_-]{4,40}$/i.test(s));
+}
+
+function buildSyncUrl() {
+  const base = `${location.origin}${location.pathname}${location.search}`;
+  const ids = [...state.savedIds];
+  return ids.length > 0 ? `${base}#fav=${encodeURIComponent(ids.join(','))}` : base;
+}
+
+function openSyncDialog() {
+  els.syncLinkInput.value = buildSyncUrl();
+  els.syncFeedback.textContent = `${state.savedIds.size} saved home${state.savedIds.size === 1 ? '' : 's'} stored locally + encoded in link`;
+  els.syncDialog.showModal();
+}
+
+function mergeImportedIds(ids) {
+  let added = 0;
+  for (const id of ids) {
+    if (id && !state.savedIds.has(id)) {
+      state.savedIds.add(id);
+      added++;
+    }
+  }
+  if (added > 0) {
+    persistSavedFavorites();
+    els.savedCount.textContent = String(state.savedIds.size);
+    els.syncLinkInput.value = buildSyncUrl();
+    applyFiltersAndRender(false);
+  }
+  return added;
+}
+
+async function hydrateSavedFavorites() {
+  const idbIds = await readIdsFromIdb();
+  for (const id of idbIds) state.savedIds.add(id);
+
+  if (location.hash && location.hash.includes('fav=')) {
+    const hashIds = parseFavIdsFromInput(location.hash);
+    for (const id of hashIds) state.savedIds.add(id);
+  }
+  persistSavedFavorites();
+}
+
+function persistSavedFavorites() {
+  const arr = [...state.savedIds];
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify(arr));
+  } catch {
+    // Ignore storage quota errors
+  }
+  writeIdsToIdb(arr).catch(() => {});
+  try {
+    const nextUrl = buildSyncUrl();
+    if (location.href !== nextUrl) {
+      history.replaceState(null, '', nextUrl);
+    }
+  } catch {
+    // Ignore history API errors
+  }
+}
+
+function openFavDb() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') return reject(new Error('No IndexedDB'));
+    const req = indexedDB.open(FAV_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(FAV_STORE_NAME)) {
+        req.result.createObjectStore(FAV_STORE_NAME);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function readIdsFromIdb() {
+  try {
+    const db = await openFavDb();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(FAV_STORE_NAME, 'readonly');
+      const getReq = tx.objectStore(FAV_STORE_NAME).get('savedIds');
+      getReq.onsuccess = () => resolve(Array.isArray(getReq.result) ? getReq.result : []);
+      getReq.onerror = () => resolve([]);
+    });
+  } catch {
+    return [];
+  }
+}
+
+async function writeIdsToIdb(ids) {
+  const db = await openFavDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(FAV_STORE_NAME, 'readwrite');
+    tx.objectStore(FAV_STORE_NAME).put(ids, 'savedIds');
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
 }
 
 function seededOffset(id, axis) {

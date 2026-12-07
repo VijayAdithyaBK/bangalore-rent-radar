@@ -4,14 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#b84a1c" />
-  <meta name="description" content="Bengaluru-only rental and flatmate map powered by free public sources." />
+  <meta name="description" content="Bengaluru rental and flatmate map powered by free public sources." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="ಗೂಡು" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>ಗೂಡು — Bengaluru Rental Map</title>
+  <title>ಗೂಡು</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Kannada:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -84,7 +85,7 @@
       </button>
     </div>
 
-    <!-- Top-Right Floating HUD -->
+    <!-- Top-Right Floating HUD (Desktop only legend/zoom; hidden on mobile to keep map uncluttered) -->
     <div class="hud-top-right">
       <div class="hud-zoom-bar">
         <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Zoom out">
@@ -127,10 +128,11 @@
     <aside class="field-index-drawer hidden" id="listDrawer" aria-label="Bengaluru rental list">
       <div class="drawer-head">
         <div>
-          <h2 class="drawer-title">Bengaluru Homes</h2>
+          <h2 class="drawer-title" id="drawerHeading">Homes</h2>
           <p class="drawer-sub" id="drawerCountLabel">0 homes</p>
         </div>
         <div class="drawer-head-actions">
+          <button type="button" class="drawer-sync-btn" id="openSyncBtn" title="Sync saved favourites across devices">Sync</button>
           <select id="sortSelect" class="drawer-sort" aria-label="Sort listings">
             <option value="newest">Newest</option>
             <option value="rent-asc">Rent: Low to high</option>
@@ -147,7 +149,7 @@
     <!-- Bottom-Left Featured Home Card -->
     <article class="specimen-card hidden" id="specimenCard" aria-live="polite"></article>
 
-    <!-- Bottom-Right Actions -->
+    <!-- Bottom-Right Actions (Desktop) -->
     <div class="hud-bottom-right">
       <button type="button" class="hud-sync-pill hidden" id="installAppBtn">Install</button>
       <button type="button" class="hud-sync-pill" id="lastUpdatedBadge">
@@ -271,6 +273,48 @@
     <div class="filters-modal-foot">
       <button type="button" class="text-reset-btn" id="resetFiltersBtn">Reset all</button>
       <button type="button" class="atlas-primary-btn" id="applyFiltersBtn">Apply filters</button>
+    </div>
+  </dialog>
+
+  <!-- Simple Cross-Device Favourites Sync Modal -->
+  <dialog id="syncDialog" class="atlas-dialog sync-dialog">
+    <div class="dialog-head">
+      <div>
+        <h3>Sync Favourites</h3>
+        <p class="dialog-sub">Move your saved homes between phone and desktop without an account</p>
+      </div>
+      <button type="button" class="dialog-close-btn" id="closeSyncBtn" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+      </button>
+    </div>
+
+    <div class="sync-body">
+      <p class="sync-status-line" id="syncFeedback">Saved on this device in local storage + IndexedDB</p>
+
+      <div class="filter-section">
+        <div class="filter-sec-title">1. Shareable link (auto-restores on any device)</div>
+        <div class="sync-action-row">
+          <input type="text" id="syncLinkInput" class="sync-input" readonly aria-label="Shareable favourites link" />
+          <button type="button" class="atlas-primary-btn" id="copySyncLinkBtn">Copy link</button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-sec-title">2. Paste code from another device</div>
+        <div class="sync-action-row">
+          <input type="text" id="syncCodeInput" class="sync-input" placeholder="Paste sync link or code" aria-label="Paste sync link or code" />
+          <button type="button" class="pop-chip" id="importSyncCodeBtn">Merge</button>
+        </div>
+      </div>
+
+      <div class="filter-section sync-file-row">
+        <button type="button" class="pop-chip" id="exportFavJsonBtn">Export JSON</button>
+        <label class="pop-chip" for="importFavJsonInput">
+          <span>Import JSON</span>
+          <input type="file" id="importFavJsonInput" accept="application/json,.json" class="hidden" />
+        </label>
+        <button type="button" class="text-reset-btn" id="openSyncFromStatusBtn">View saved</button>
+      </div>
     </div>
   </dialog>
 

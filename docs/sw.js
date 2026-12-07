@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blr-rent-radar-v7';
+const CACHE_NAME = 'blr-rent-radar-v8';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const SHELL_ASSETS = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/favicon-32.png',
   './icons/icon.svg',
 ];
 
@@ -33,7 +34,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for live JSON data feeds so fresh 4h scrapes appear immediately
   if (url.pathname.includes('/data/')) {
     event.respondWith(
       fetch(req)
@@ -49,7 +49,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for app shell assets
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
