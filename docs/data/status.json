@@ -1,36 +1,36 @@
 {
   "city": "Bengaluru",
-  "updatedAt": "2026-12-08T22:55:41.837Z",
-  "incomingAccepted": 344,
+  "updatedAt": "2026-12-09T08:55:33.148Z",
+  "incomingAccepted": 268,
   "totalActiveListings": 1500,
   "bySourceCounts": {
-    "MagicBricks": 205,
-    "99acres": 94,
+    "MagicBricks": 208,
+    "99acres": 96,
     "FlatMate.in": 65,
-    "Reddit r/bangalorerentals": 518,
-    "NoBroker": 378,
-    "SquareYards": 226,
-    "Reddit r/bangalore": 14
+    "Reddit r/bangalore": 14,
+    "NoBroker": 382,
+    "Reddit r/bangalorerentals": 497,
+    "SquareYards": 238
   },
   "byZoneCounts": {
-    "Bengaluru": 416,
-    "South-East": 302,
-    "North": 180,
     "Central": 52,
-    "East": 353,
-    "West": 74,
-    "South": 123
+    "East": 349,
+    "South-East": 305,
+    "North": 178,
+    "Bengaluru": 413,
+    "West": 81,
+    "South": 122
   },
   "collectors": [
     {
       "source": "reddit",
       "label": "Reddit",
-      "status": "ok",
-      "fetchedRaw": 67,
-      "accepted": 67,
+      "status": "partial",
+      "fetchedRaw": 17,
+      "accepted": 17,
       "rejectedNonBangalore": 0,
-      "message": "Extracted 67 Bengaluru posts across 4 subreddits (ArcticShift mirror)",
-      "ranAt": "2026-12-08T22:54:04.567Z"
+      "message": "Scanned via ArcticShift mirror with errors: r/bangalorerentals: HTTP 422 Unprocessable Entity for https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=bangalorerentals&limit=50&sort=desc",
+      "ranAt": "2026-12-09T08:53:55.859Z"
     },
     {
       "source": "nobroker",
@@ -40,7 +40,7 @@
       "accepted": 78,
       "rejectedNonBangalore": 0,
       "message": "Fetched 78 Bengaluru listings from NoBroker",
-      "ranAt": "2026-12-08T22:54:04.601Z"
+      "ranAt": "2026-12-09T08:53:55.902Z"
     },
     {
       "source": "magicbricks",
@@ -50,17 +50,17 @@
       "accepted": 60,
       "rejectedNonBangalore": 0,
       "message": "Extracted 60 Bengaluru listings from MagicBricks",
-      "ranAt": "2026-12-08T22:54:04.602Z"
+      "ranAt": "2026-12-09T08:53:55.904Z"
     },
     {
       "source": "ninetynineacres",
       "label": "99acres",
-      "status": "ok",
-      "fetchedRaw": 52,
-      "accepted": 51,
-      "rejectedNonBangalore": 1,
-      "message": "Extracted 51 Bengaluru listings from 99acres",
-      "ranAt": "2026-12-08T22:54:04.602Z"
+      "status": "partial",
+      "fetchedRaw": 27,
+      "accepted": 25,
+      "rejectedNonBangalore": 2,
+      "message": "WAF/anti-bot challenge encountered at https://www.99acres.com/property-for-rent-in-bangalore-ffid-page-2",
+      "ranAt": "2026-12-09T08:53:55.905Z"
     },
     {
       "source": "housing",
@@ -70,7 +70,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948: HTTP 406 Not Acceptable for https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948; https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948?page=2: HTTP 406 Not Acceptable for https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948?page=2 (Tip: run local browser collector tools/browser-extract.mjs if blocked on datacenter IP)",
-      "ranAt": "2026-12-08T22:54:04.603Z"
+      "ranAt": "2026-12-09T08:53:55.905Z"
     },
     {
       "source": "olx",
@@ -80,7 +80,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "page 1: This operation was aborted; page 2: This operation was aborted (OLX WAF often blocks datacenter IPs; use tools/browser-extract.mjs locally if needed)",
-      "ranAt": "2026-12-08T22:54:04.604Z"
+      "ranAt": "2026-12-09T08:53:55.906Z"
     },
     {
       "source": "squareyards",
@@ -90,7 +90,7 @@
       "accepted": 50,
       "rejectedNonBangalore": 0,
       "message": "Extracted 50 Bengaluru listings from SquareYards",
-      "ranAt": "2026-12-08T22:54:04.605Z"
+      "ranAt": "2026-12-09T08:53:55.907Z"
     },
     {
       "source": "flatmate",
@@ -100,7 +100,7 @@
       "accepted": 38,
       "rejectedNonBangalore": 0,
       "message": "Extracted 38 Bengaluru flatmate listings from FlatMate.in",
-      "ranAt": "2026-12-08T22:54:04.605Z"
+      "ranAt": "2026-12-09T08:53:55.908Z"
     },
     {
       "source": "facebook",
@@ -110,7 +110,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "Meta requires login; add free self-hosted RSS/JSON feeds in config/sources.json or run `node tools/browser-extract.mjs --source facebook_groups` into data/imports/.",
-      "ranAt": "2026-12-08T22:54:04.606Z"
+      "ranAt": "2026-12-09T08:53:55.909Z"
     },
     {
       "source": "instagram",
@@ -120,7 +120,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "Instagram requires login; add free self-hosted RSS/JSON feeds in config/sources.json or run `node tools/browser-extract.mjs --source instagram` into data/imports/.",
-      "ranAt": "2026-12-08T22:54:04.606Z"
+      "ranAt": "2026-12-09T08:53:55.909Z"
     },
     {
       "source": "telegram",
@@ -130,7 +130,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "No public Telegram channels configured in config/sources.json",
-      "ranAt": "2026-12-08T22:54:04.606Z"
+      "ranAt": "2026-12-09T08:53:55.909Z"
     },
     {
       "source": "rss",
@@ -140,7 +140,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "No custom RSS/JSON feeds configured in config/sources.json",
-      "ranAt": "2026-12-08T22:54:04.606Z"
+      "ranAt": "2026-12-09T08:53:55.909Z"
     },
     {
       "source": "local_import",
@@ -150,7 +150,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "No import files in data/imports/ (place exported FB/IG JSON or CSV here)",
-      "ranAt": "2026-12-08T22:54:04.606Z"
+      "ranAt": "2026-12-09T08:53:55.909Z"
     }
   ]
 }
