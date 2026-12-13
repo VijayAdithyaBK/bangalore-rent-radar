@@ -1,36 +1,36 @@
 {
   "city": "Bengaluru",
-  "updatedAt": "2026-12-12T23:36:29.930Z",
-  "incomingAccepted": 276,
+  "updatedAt": "2026-12-13T11:04:10.282Z",
+  "incomingAccepted": 279,
   "totalActiveListings": 1500,
   "bySourceCounts": {
     "99acres": 120,
-    "MagicBricks": 233,
-    "FlatMate.in": 51,
-    "NoBroker": 391,
-    "SquareYards": 237,
-    "Reddit r/bangalorerentals": 455,
-    "Reddit r/bangalore": 13
+    "MagicBricks": 220,
+    "FlatMate.in": 53,
+    "NoBroker": 415,
+    "Reddit r/bangalore": 15,
+    "SquareYards": 225,
+    "Reddit r/bangalorerentals": 452
   },
   "byZoneCounts": {
     "South": 132,
-    "North": 185,
-    "South-East": 318,
-    "Bengaluru": 413,
-    "West": 78,
-    "East": 321,
-    "Central": 53
+    "Central": 51,
+    "North": 191,
+    "South-East": 319,
+    "Bengaluru": 408,
+    "East": 323,
+    "West": 76
   },
   "collectors": [
     {
       "source": "reddit",
       "label": "Reddit",
       "status": "partial",
-      "fetchedRaw": 0,
-      "accepted": 0,
+      "fetchedRaw": 2,
+      "accepted": 2,
       "rejectedNonBangalore": 0,
-      "message": "Scanned via ArcticShift mirror with errors: r/bangalorerentals: HTTP 422 Unprocessable Entity for https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=bangalorerentals&limit=50&sort=desc; r/BangaloreNoBroker: HTTP 422 Unprocessable Entity for https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=BangaloreNoBroker&limit=50&sort=desc; r/bangalore: HTTP 422 Unprocessable Entity for https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=bangalore&limit=50&sort=desc",
-      "ranAt": "2026-12-12T23:34:52.647Z"
+      "message": "Scanned via ArcticShift mirror with errors: r/bangalorerentals: HTTP 422 Unprocessable Entity for https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=bangalorerentals&limit=50&sort=desc; r/BangaloreNoBroker: HTTP 422 Unprocessable Entity for https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=BangaloreNoBroker&limit=50&sort=desc; r/FlatmatesBangalore: HTTP 422 Unprocessable Entity for https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=FlatmatesBangalore&limit=50&sort=desc",
+      "ranAt": "2026-12-13T11:02:32.950Z"
     },
     {
       "source": "nobroker",
@@ -40,7 +40,7 @@
       "accepted": 78,
       "rejectedNonBangalore": 0,
       "message": "Fetched 78 Bengaluru listings from NoBroker",
-      "ranAt": "2026-12-12T23:34:52.685Z"
+      "ranAt": "2026-12-13T11:02:33.008Z"
     },
     {
       "source": "magicbricks",
@@ -50,7 +50,7 @@
       "accepted": 60,
       "rejectedNonBangalore": 0,
       "message": "Extracted 60 Bengaluru listings from MagicBricks",
-      "ranAt": "2026-12-12T23:34:52.687Z"
+      "ranAt": "2026-12-13T11:02:33.010Z"
     },
     {
       "source": "ninetynineacres",
@@ -60,7 +60,7 @@
       "accepted": 51,
       "rejectedNonBangalore": 1,
       "message": "Extracted 51 Bengaluru listings from 99acres",
-      "ranAt": "2026-12-12T23:34:52.688Z"
+      "ranAt": "2026-12-13T11:02:33.012Z"
     },
     {
       "source": "housing",
@@ -70,7 +70,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948: HTTP 406 Not Acceptable for https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948; https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948?page=2: HTTP 406 Not Acceptable for https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948?page=2 (Tip: run local browser collector tools/browser-extract.mjs if blocked on datacenter IP)",
-      "ranAt": "2026-12-12T23:34:52.689Z"
+      "ranAt": "2026-12-13T11:02:33.013Z"
     },
     {
       "source": "olx",
@@ -80,17 +80,17 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "page 1: This operation was aborted; page 2: This operation was aborted (OLX WAF often blocks datacenter IPs; use tools/browser-extract.mjs locally if needed)",
-      "ranAt": "2026-12-12T23:34:52.690Z"
+      "ranAt": "2026-12-13T11:02:33.014Z"
     },
     {
       "source": "squareyards",
       "label": "SquareYards",
       "status": "ok",
       "fetchedRaw": 50,
-      "accepted": 49,
-      "rejectedNonBangalore": 1,
-      "message": "Extracted 49 Bengaluru listings from SquareYards",
-      "ranAt": "2026-12-12T23:34:52.690Z"
+      "accepted": 50,
+      "rejectedNonBangalore": 0,
+      "message": "Extracted 50 Bengaluru listings from SquareYards",
+      "ranAt": "2026-12-13T11:02:33.015Z"
     },
     {
       "source": "flatmate",
@@ -100,7 +100,7 @@
       "accepted": 38,
       "rejectedNonBangalore": 0,
       "message": "Extracted 38 Bengaluru flatmate listings from FlatMate.in",
-      "ranAt": "2026-12-12T23:34:52.691Z"
+      "ranAt": "2026-12-13T11:02:33.016Z"
     },
     {
       "source": "facebook",
@@ -110,7 +110,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "Meta requires login; add free self-hosted RSS/JSON feeds in config/sources.json or run `node tools/browser-extract.mjs --source facebook_groups` into data/imports/.",
-      "ranAt": "2026-12-12T23:34:52.692Z"
+      "ranAt": "2026-12-13T11:02:33.017Z"
     },
     {
       "source": "instagram",
@@ -120,7 +120,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "Instagram requires login; add free self-hosted RSS/JSON feeds in config/sources.json or run `node tools/browser-extract.mjs --source instagram` into data/imports/.",
-      "ranAt": "2026-12-12T23:34:52.692Z"
+      "ranAt": "2026-12-13T11:02:33.017Z"
     },
     {
       "source": "telegram",
@@ -130,7 +130,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "No public Telegram channels configured in config/sources.json",
-      "ranAt": "2026-12-12T23:34:52.692Z"
+      "ranAt": "2026-12-13T11:02:33.017Z"
     },
     {
       "source": "rss",
@@ -140,7 +140,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "No custom RSS/JSON feeds configured in config/sources.json",
-      "ranAt": "2026-12-12T23:34:52.692Z"
+      "ranAt": "2026-12-13T11:02:33.017Z"
     },
     {
       "source": "local_import",
@@ -150,7 +150,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "No import files in data/imports/ (place exported FB/IG JSON or CSV here)",
-      "ranAt": "2026-12-12T23:34:52.692Z"
+      "ranAt": "2026-12-13T11:02:33.018Z"
     }
   ]
 }
