@@ -1,25 +1,25 @@
 {
   "city": "Bengaluru",
-  "updatedAt": "2026-12-18T23:17:30.384Z",
-  "incomingAccepted": 229,
+  "updatedAt": "2026-12-19T03:25:26.292Z",
+  "incomingAccepted": 289,
   "totalActiveListings": 1500,
   "bySourceCounts": {
+    "MagicBricks": 257,
     "FlatMate.in": 62,
-    "NoBroker": 458,
-    "SquareYards": 244,
+    "NoBroker": 459,
+    "SquareYards": 227,
     "99acres": 120,
-    "MagicBricks": 241,
     "Reddit r/bangalorerentals": 364,
     "Reddit r/bangalore": 11
   },
   "byZoneCounts": {
-    "Bengaluru": 434,
-    "West": 70,
-    "South-East": 294,
-    "South": 138,
-    "Central": 46,
+    "South-East": 289,
+    "North": 192,
     "East": 330,
-    "North": 188
+    "South": 136,
+    "Bengaluru": 439,
+    "Central": 45,
+    "West": 69
   },
   "collectors": [
     {
@@ -30,7 +30,7 @@
       "accepted": 66,
       "rejectedNonBangalore": 0,
       "message": "Extracted 66 Bengaluru posts across 4 subreddits (ArcticShift mirror)",
-      "ranAt": "2026-12-18T23:15:53.103Z"
+      "ranAt": "2026-12-19T03:23:49.000Z"
     },
     {
       "source": "nobroker",
@@ -40,17 +40,17 @@
       "accepted": 78,
       "rejectedNonBangalore": 0,
       "message": "Fetched 78 Bengaluru listings from NoBroker",
-      "ranAt": "2026-12-18T23:15:53.143Z"
+      "ranAt": "2026-12-19T03:23:49.043Z"
     },
     {
       "source": "magicbricks",
       "label": "MagicBricks",
-      "status": "blocked",
-      "fetchedRaw": 0,
-      "accepted": 0,
+      "status": "ok",
+      "fetchedRaw": 60,
+      "accepted": 60,
       "rejectedNonBangalore": 0,
-      "message": "https://www.magicbricks.com/property-for-rent/residential-real-estate?bedroom=1,2,3,4&proptype=Multistorey-Apartment,Builder-Floor-Apartment,Penthouse,Studio-Apartment,Residential-House,Villa&cityName=Bangalore: HTTP 403 Forbidden for https://www.magicbricks.com/property-for-rent/residential-real-estate?bedroom=1,2,3,4&proptype=Multistorey-Apartment,Builder-Floor-Apartment,Penthouse,Studio-Apartment,Residential-House,Villa&cityName=Bangalore; https://www.magicbricks.com/flats-for-rent-in-bangalore-pppfr/page-2: HTTP 403 Forbidden for https://www.magicbricks.com/flats-for-rent-in-bangalore-pppfr/page-2 (Tip: run local browser collector tools/browser-extract.mjs if blocked on datacenter IP)",
-      "ranAt": "2026-12-18T23:15:53.145Z"
+      "message": "Extracted 60 Bengaluru listings from MagicBricks",
+      "ranAt": "2026-12-19T03:23:49.044Z"
     },
     {
       "source": "ninetynineacres",
@@ -59,8 +59,8 @@
       "fetchedRaw": 0,
       "accepted": 0,
       "rejectedNonBangalore": 0,
-      "message": "https://www.99acres.com/property-for-rent-in-bangalore-ffid: HTTP 403 Forbidden for https://www.99acres.com/property-for-rent-in-bangalore-ffid; https://www.99acres.com/property-for-rent-in-bangalore-ffid-page-2: HTTP 403 Forbidden for https://www.99acres.com/property-for-rent-in-bangalore-ffid-page-2 (Tip: run local browser collector tools/browser-extract.mjs if blocked on datacenter IP)",
-      "ranAt": "2026-12-18T23:15:53.146Z"
+      "message": "https://www.99acres.com/property-for-rent-in-bangalore-ffid: HTTP 417 Expectation Failed for https://www.99acres.com/property-for-rent-in-bangalore-ffid; https://www.99acres.com/property-for-rent-in-bangalore-ffid-page-2: HTTP 417 Expectation Failed for https://www.99acres.com/property-for-rent-in-bangalore-ffid-page-2 (Tip: run local browser collector tools/browser-extract.mjs if blocked on datacenter IP)",
+      "ranAt": "2026-12-19T03:23:49.045Z"
     },
     {
       "source": "housing",
@@ -70,7 +70,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948: HTTP 406 Not Acceptable for https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948; https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948?page=2: HTTP 406 Not Acceptable for https://housing.com/rent/flats-for-rent-in-bengaluru-karnataka-P38f9y948?page=2 (Tip: run local browser collector tools/browser-extract.mjs if blocked on datacenter IP)",
-      "ranAt": "2026-12-18T23:15:53.147Z"
+      "ranAt": "2026-12-19T03:23:49.046Z"
     },
     {
       "source": "olx",
@@ -80,7 +80,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "page 1: This operation was aborted; page 2: This operation was aborted (OLX WAF often blocks datacenter IPs; use tools/browser-extract.mjs locally if needed)",
-      "ranAt": "2026-12-18T23:15:53.148Z"
+      "ranAt": "2026-12-19T03:23:49.047Z"
     },
     {
       "source": "squareyards",
@@ -90,7 +90,7 @@
       "accepted": 48,
       "rejectedNonBangalore": 2,
       "message": "Extracted 48 Bengaluru listings from SquareYards",
-      "ranAt": "2026-12-18T23:15:53.148Z"
+      "ranAt": "2026-12-19T03:23:49.048Z"
     },
     {
       "source": "flatmate",
@@ -100,7 +100,7 @@
       "accepted": 37,
       "rejectedNonBangalore": 0,
       "message": "Extracted 37 Bengaluru flatmate listings from FlatMate.in",
-      "ranAt": "2026-12-18T23:15:53.149Z"
+      "ranAt": "2026-12-19T03:23:49.049Z"
     },
     {
       "source": "facebook",
@@ -110,7 +110,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "Meta requires login; add free self-hosted RSS/JSON feeds in config/sources.json or run `node tools/browser-extract.mjs --source facebook_groups` into data/imports/.",
-      "ranAt": "2026-12-18T23:15:53.150Z"
+      "ranAt": "2026-12-19T03:23:49.050Z"
     },
     {
       "source": "instagram",
@@ -120,7 +120,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "Instagram requires login; add free self-hosted RSS/JSON feeds in config/sources.json or run `node tools/browser-extract.mjs --source instagram` into data/imports/.",
-      "ranAt": "2026-12-18T23:15:53.150Z"
+      "ranAt": "2026-12-19T03:23:49.050Z"
     },
     {
       "source": "telegram",
@@ -130,7 +130,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "No public Telegram channels configured in config/sources.json",
-      "ranAt": "2026-12-18T23:15:53.150Z"
+      "ranAt": "2026-12-19T03:23:49.050Z"
     },
     {
       "source": "rss",
@@ -140,7 +140,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "No custom RSS/JSON feeds configured in config/sources.json",
-      "ranAt": "2026-12-18T23:15:53.150Z"
+      "ranAt": "2026-12-19T03:23:49.050Z"
     },
     {
       "source": "local_import",
@@ -150,7 +150,7 @@
       "accepted": 0,
       "rejectedNonBangalore": 0,
       "message": "No import files in data/imports/ (place exported FB/IG JSON or CSV here)",
-      "ranAt": "2026-12-18T23:15:53.150Z"
+      "ranAt": "2026-12-19T03:23:49.050Z"
     }
   ]
 }
